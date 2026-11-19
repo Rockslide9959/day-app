@@ -29,8 +29,8 @@ export const metadata: Metadata = {
     title: "Day",
   },
   icons: {
-    icon: "/icons/icon-192.png",
-    apple: "/icons/icon-192.png",
+    icon: "/icons/icon-192-v2.png",
+    apple: "/icons/icon-192-v2.png",
   },
 };
 
