@@ -2,7 +2,7 @@
 // the next activate. Only immutable, content-hashed build output and the
 // PWA icons are ever stored here — never HTML and never /api responses —
 // so a stale cache can't serve out-of-date data or a wrong app version.
-const ASSET_CACHE = "day-assets-v2";
+const ASSET_CACHE = "day-assets-v3";
 const CACHED_PREFIXES = ["/_next/static/", "/icons/"];
 
 self.addEventListener("install", () => {
@@ -61,8 +61,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: "/icons/icon-192-v2.png",
-      badge: "/icons/icon-192-v2.png",
+      icon: "/icons/icon-192-v3.png",
+      badge: "/icons/icon-192-v3.png",
       data: { url: data.url || "/" },
     })
   );
