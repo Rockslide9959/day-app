@@ -4,6 +4,7 @@ import "./globals.css";
 import BottomNav from "@/components/BottomNav";
 import TopBar from "@/components/TopBar";
 import RegisterSW from "@/components/RegisterSW";
+import IntroSplash, { INTRO_BOOTSTRAP_SCRIPT } from "@/components/IntroSplash";
 import SwipeNav from "@/components/SwipeNav";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { IconStyleProvider } from "@/components/IconStyleProvider";
@@ -58,6 +59,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             provider mounts. Static, hardcoded script body — no interpolated
             request or user data. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
+        {/* Same idea for the launch intro: hides it pre-paint if it already
+            played this session. Static script body, no interpolated data. */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOTSTRAP_SCRIPT }} />
+        <IntroSplash />
         <ThemeProvider>
           <IconStyleProvider>
             <RegisterSW />

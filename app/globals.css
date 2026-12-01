@@ -696,3 +696,8 @@ body {
     animation: none;
   }
 }
+
+/* Launch intro already played this session: hide before first paint. */
+html[data-intro-seen] .intro-splash {
+  display: none;
+}

@@ -11,7 +11,7 @@ export const config = {
      * - /api/calendar/feed.ics (protected by its own shared secret)
      * - static assets and PWA files
      */
-    "/((?!login|signup|api/auth/login|api/auth/signup|api/cron/tick|api/calendar/feed.ics|manifest.json|sw.js|icons|_next/static|_next/image|favicon.ico).*)",
+    "/((?!login|signup|api/auth/login|api/auth/signup|api/cron/tick|api/calendar/feed.ics|manifest.json|sw.js|intro.mp4|icons|_next/static|_next/image|favicon.ico).*)",
   ],
 };
 
