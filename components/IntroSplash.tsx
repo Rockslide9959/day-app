@@ -11,7 +11,7 @@ export const INTRO_SEEN_KEY = "day:introSeen";
 export const INTRO_BOOTSTRAP_SCRIPT = `try{if(sessionStorage.getItem("${INTRO_SEEN_KEY}"))document.documentElement.setAttribute("data-intro-seen","")}catch(e){}`;
 
 // Matches the video's own background so letterboxing is invisible.
-const BACKDROP = "#1d1d1b";
+const BACKDROP = "#000000";
 const FADE_MS = 500;
 // Safety net if the video stalls or never fires "ended".
 const MAX_MS = 9000;
