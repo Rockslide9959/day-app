@@ -10,8 +10,20 @@ export const INTRO_SEEN_KEY = "day:introSeen";
 
 export const INTRO_BOOTSTRAP_SCRIPT = `try{if(sessionStorage.getItem("${INTRO_SEEN_KEY}"))document.documentElement.setAttribute("data-intro-seen","")}catch(e){}`;
 
-// Matches the video's own background so letterboxing is invisible.
-const BACKDROP = "#000000";
+// The clip is a 1920x1080 frame with a grey tile in the middle and black
+// either side. Only the region where the animation actually moves is shown
+// (the CROP rect, in video pixels), scaled up as far as the screen allows
+// without distorting it, and the rest of the screen is the tile's grey so
+// the crop edges are invisible.
+const BACKDROP = "#1d1d1b";
+const VIDEO_W = 1920;
+const VIDEO_H = 1080;
+// The tile spans x 656-1263, but its outer columns blend into the black, so
+// stay a few pixels inside it. The quill and wordmark stay within
+// x 709-1247, y 242-1025 for the whole clip, so nothing is ever cut off.
+const CROP = { x: 664, y: 200, w: 592, h: 865 };
+const CROP_RATIO = CROP.w / CROP.h;
+const pct = (n: number) => `${(n * 100).toFixed(4)}%`;
 const FADE_MS = 500;
 // Safety net if the video stalls or never fires "ended".
 const MAX_MS = 9000;
@@ -71,16 +83,35 @@ export default function IntroSplash() {
       aria-label="Intro animation — tap to skip"
       role="button"
     >
-      <video
-        ref={videoRef}
-        src="/intro.mp4"
-        className="h-full w-full object-contain"
-        muted
-        playsInline
-        preload="auto"
-        onEnded={dismiss}
-        onError={dismiss}
-      />
+      <div
+        className="intro-splash-frame relative shrink-0 overflow-hidden"
+        style={{
+          aspectRatio: `${CROP.w} / ${CROP.h}`,
+          // Largest box of the crop's ratio that fits the viewport.
+          // (100% of the fixed overlay, not 100vw, which counts scrollbars.)
+          width: `min(100%, ${(CROP_RATIO * 100).toFixed(4)}dvh)`,
+        }}
+      >
+        <video
+          ref={videoRef}
+          src="/intro.mp4"
+          className="absolute"
+          style={{
+            // Sized relative to the crop frame, so the crop rect fills it
+            // exactly and the video keeps its own aspect ratio.
+            width: pct(VIDEO_W / CROP.w),
+            height: pct(VIDEO_H / CROP.h),
+            left: pct(-CROP.x / CROP.w),
+            top: pct(-CROP.y / CROP.h),
+            maxWidth: "none",
+          }}
+          muted
+          playsInline
+          preload="auto"
+          onEnded={dismiss}
+          onError={dismiss}
+        />
+      </div>
     </div>
   );
 }
