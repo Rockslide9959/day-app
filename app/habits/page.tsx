@@ -15,6 +15,7 @@ import {
 } from "@/lib/habits";
 import HabitRing from "@/components/habits/HabitRing";
 import FlameBadge from "@/components/habits/FlameBadge";
+import RestoreStreak from "@/components/habits/RestoreStreak";
 import WeekDots from "@/components/habits/WeekDots";
 import HabitForm from "@/components/habits/HabitForm";
 import CelebrationToast from "@/components/habits/CelebrationToast";
@@ -272,6 +273,7 @@ function HabitCard({
           </div>
         )}
       </div>
+      <RestoreStreak habit={habit} today={today} onSet={onSet} className="relative mt-3" />
       {next && s.currentStreak > 0 && (
         <div className="relative mt-3 flex items-center gap-2">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800 crimson:bg-crimson-raised">

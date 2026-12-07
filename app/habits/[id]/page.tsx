@@ -16,6 +16,7 @@ import {
 } from "@/lib/habits";
 import HabitRing from "@/components/habits/HabitRing";
 import FlameBadge from "@/components/habits/FlameBadge";
+import RestoreStreak from "@/components/habits/RestoreStreak";
 import Heatmap from "@/components/habits/Heatmap";
 import HabitForm from "@/components/habits/HabitForm";
 import CelebrationToast from "@/components/habits/CelebrationToast";
@@ -135,6 +136,8 @@ export default function HabitDetailPage() {
             </div>
           )}
         </section>
+
+        <RestoreStreak habit={habit} today={today} onSet={setCount} className="mb-5" />
 
         {/* Stats */}
         <section className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">

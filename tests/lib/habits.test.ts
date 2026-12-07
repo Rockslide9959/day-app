@@ -12,6 +12,7 @@ import {
   nextMilestone,
   nextTapCount,
   parseHabitInput,
+  restorableStreak,
   scheduleLabel,
   summarizeHabit,
   weekCells,
@@ -80,6 +81,35 @@ describe("currentStreak", () => {
   it("requires the full target for counter habits", () => {
     const h = habit({ target: 8, logs: { "2026-10-11": 8, "2026-10-10": 5 } });
     expect(currentStreak(h, TODAY)).toBe(1);
+  });
+});
+
+describe("restorableStreak", () => {
+  it("offers the missed day and the full streak it reconnects", () => {
+    const h = habit({ logs: logsFor(["2026-10-08", "2026-10-09", "2026-10-10", "2026-10-12"]) });
+    expect(restorableStreak(h, TODAY)).toEqual({ dates: ["2026-10-11"], streak: 5 });
+  });
+
+  it("covers several missed days, oldest first, with today still open", () => {
+    const h = habit({ logs: logsFor(["2026-10-08", "2026-10-09"]) });
+    expect(restorableStreak(h, TODAY)).toEqual({ dates: ["2026-10-10", "2026-10-11"], streak: 4 });
+  });
+
+  it("skips rest days and treats a partial count as missed", () => {
+    const h = habit({ days: "1,3,5", target: 4, logs: { "2026-10-05": 4, "2026-10-07": 4, "2026-10-09": 2 } });
+    expect(restorableStreak(h, TODAY)).toEqual({ dates: ["2026-10-09"], streak: 3 });
+  });
+
+  it("works for a weekly habit", () => {
+    const h = habit({ days: "1", logs: logsFor(["2026-09-21", "2026-09-28"]) });
+    expect(restorableStreak(h, TODAY)).toEqual({ dates: ["2026-10-05"], streak: 3 });
+  });
+
+  it("offers nothing for an intact, brand-new, trivial or long-dead streak", () => {
+    expect(restorableStreak(habit({ logs: logsFor(["2026-10-10", "2026-10-11"]), startDate: "2026-10-10" }), TODAY)).toBeNull();
+    expect(restorableStreak(habit(), TODAY)).toBeNull();
+    expect(restorableStreak(habit({ logs: logsFor(["2026-10-10"]) }), TODAY)).toBeNull();
+    expect(restorableStreak(habit({ logs: logsFor(["2026-10-02", "2026-10-03"]) }), TODAY)).toBeNull();
   });
 });
 

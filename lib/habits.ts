@@ -132,6 +132,36 @@ export function currentStreak(habit: HabitWithLogs, today: string): number {
   return streak;
 }
 
+// How many days back a forgotten check-in can be restored in one tap.
+export const RESTORE_WINDOW_DAYS = 7;
+
+// The due days to fill in to reconnect the most recently broken streak, and
+// the streak that gives back. Null when nothing broke recently, or when only
+// a single done day sits behind the gap (no real streak to bring back).
+export function restorableStreak(
+  habit: HabitWithLogs,
+  today: string
+): { dates: string[]; streak: number } | null {
+  const dates: string[] = [];
+  // Look a week past the window, so a gap on its oldest day can still see the
+  // run behind it, even for a habit due once a week.
+  for (let i = 1; i <= RESTORE_WINDOW_DAYS + 7; i++) {
+    const date = addDaysToDateStr(today, -i);
+    if (!isDueOn(habit.days, date)) continue;
+    if (countOn(habit, date) >= habit.target) {
+      if (dates.length === 0) continue;
+      // Today is irrelevant to the run behind the gap: measure it from there.
+      if (currentStreak(habit, date) < 2) return null;
+      const logs = { ...habit.logs };
+      for (const d of dates) logs[d] = habit.target;
+      return { dates, streak: currentStreak({ ...habit, logs }, today) };
+    }
+    if (i > RESTORE_WINDOW_DAYS || date < habit.startDate) return null;
+    dates.unshift(date);
+  }
+  return null;
+}
+
 export function bestStreak(habit: HabitWithLogs, today: string): number {
   const logged = Object.keys(habit.logs).filter((d) => d <= today).sort();
   if (logged.length === 0) return 0;
