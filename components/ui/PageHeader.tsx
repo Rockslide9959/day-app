@@ -18,10 +18,10 @@ export default function PageHeader({
     <header className="mb-5">
       <div className="pr-24">
         {eyebrow && (
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400 crimson:text-crimson-accent">{eyebrow}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400 themed:text-theme-highlight">{eyebrow}</p>
         )}
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-zinc-500 crimson:text-crimson-text-secondary">{subtitle}</p>}
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 themed:text-theme-text">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-zinc-500 themed:text-theme-text-secondary">{subtitle}</p>}
       </div>
       {actions && <div className="mt-4 flex flex-wrap items-center gap-2">{actions}</div>}
     </header>

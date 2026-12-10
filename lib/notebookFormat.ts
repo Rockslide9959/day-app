@@ -27,6 +27,7 @@ export type NotebookEntryPreview = {
   journalDate: string | null;
   tags: string;
   pinned: boolean;
+  locked: boolean;
   createdAt: Date;
   updatedAt: Date;
   preview: string;
@@ -38,11 +39,12 @@ export function toNotebookEntryPreview(entry: NotebookEntry): NotebookEntryPrevi
     title: entry.title,
     entryType: entry.entryType,
     journalDate: entry.journalDate,
-    tags: entry.tags,
+    tags: entry.lockHash ? "" : entry.tags,
     pinned: entry.pinned,
+    locked: Boolean(entry.lockHash),
     createdAt: entry.createdAt,
     updatedAt: entry.updatedAt,
-    preview: buildContentPreview(entry.content),
+    preview: entry.lockHash ? "" : buildContentPreview(entry.content),
   };
 }
 

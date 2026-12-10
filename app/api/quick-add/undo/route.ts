@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
       if (undo.model === "scheduleItem") count = (await prisma.scheduleItem.deleteMany({ where: { id, userId } })).count;
       else if (undo.model === "todo") count = (await prisma.todo.deleteMany({ where: { id, userId } })).count;
       else if (undo.model === "habit") count = (await prisma.habit.deleteMany({ where: { id, userId } })).count;
-      else if (undo.model === "notebookEntry") count = (await prisma.notebookEntry.deleteMany({ where: { id, userId } })).count;
+      else if (undo.model === "notebookEntry") count = (await prisma.notebookEntry.deleteMany({ where: { id, userId, lockHash: null } })).count;
       else return NextResponse.json({ error: "Invalid undo" }, { status: 400 });
       break;
     }
@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       }
       count = (
         await prisma.notebookEntry.updateMany({
-          where: { id, userId, entryType: "journal" },
+          where: { id, userId, entryType: "journal", lockHash: null },
           data: { content, contentFormat: format, richContent },
         })
       ).count;

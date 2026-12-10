@@ -1,32 +1,105 @@
-// Device-local appearance preference — deliberately NOT synced through the
+// Device-local appearance settings — deliberately NOT synced through the
 // account/API layer (see prisma/schema.prisma: no Theme field on User).
 // Persisted only in localStorage, one device at a time.
+//
+// Three independent choices: light/dark mode, a colour, and a background
+// style. The actual colour values live in app/globals.css, keyed off the
+// classes and data attributes applyAppearance() puts on <html>.
 
-export const THEME_STORAGE_KEY = "day:theme";
+export const APPEARANCE_STORAGE_KEY = "day:appearance";
+// Before colours existed this held just "light" | "dark" | "system" |
+// "crimson". Still read (never written) so nobody loses their choice.
+export const LEGACY_THEME_STORAGE_KEY = "day:theme";
 
-export type ThemePreference = "light" | "dark" | "system" | "crimson";
-export type ResolvedTheme = "light" | "dark" | "crimson";
+export const MODES = ["light", "dark", "system"] as const;
+export type Mode = (typeof MODES)[number];
 
-const THEME_PREFERENCES: readonly ThemePreference[] = ["light", "dark", "system", "crimson"];
+// "mono" is the original black-and-white look.
+export const ACCENTS = [
+  { key: "mono", label: "Mono" },
+  { key: "red", label: "Red" },
+  { key: "orange", label: "Orange" },
+  { key: "gold", label: "Gold" },
+  { key: "lime", label: "Lime" },
+  { key: "green", label: "Green" },
+  { key: "teal", label: "Teal" },
+  { key: "cyan", label: "Cyan" },
+  { key: "blue", label: "Blue" },
+  { key: "indigo", label: "Indigo" },
+  { key: "purple", label: "Purple" },
+  { key: "pink", label: "Pink" },
+] as const;
+export type Accent = (typeof ACCENTS)[number]["key"];
 
-export function isThemePreference(value: unknown): value is ThemePreference {
-  return typeof value === "string" && (THEME_PREFERENCES as readonly string[]).includes(value);
+// "tinted" washes the page in the chosen colour; "black" is pure black and
+// only applies in dark mode.
+export const BACKGROUNDS = ["plain", "tinted", "black"] as const;
+export type Background = (typeof BACKGROUNDS)[number];
+
+export type Appearance = { mode: Mode; accent: Accent; background: Background };
+export type ResolvedMode = "light" | "dark";
+
+export const DEFAULT_APPEARANCE: Appearance = { mode: "system", accent: "mono", background: "plain" };
+const CRIMSON_NIGHT: Appearance = { mode: "dark", accent: "red", background: "black" };
+
+export const PRESETS: { name: string; appearance: Appearance }[] = [
+  { name: "Classic", appearance: DEFAULT_APPEARANCE },
+  { name: "Crimson Night", appearance: CRIMSON_NIGHT },
+  { name: "Ocean", appearance: { mode: "dark", accent: "blue", background: "tinted" } },
+  { name: "Forest", appearance: { mode: "dark", accent: "green", background: "tinted" } },
+  { name: "Royal", appearance: { mode: "dark", accent: "purple", background: "tinted" } },
+  { name: "Sunset", appearance: { mode: "light", accent: "orange", background: "tinted" } },
+  { name: "Sakura", appearance: { mode: "light", accent: "pink", background: "tinted" } },
+  { name: "Lagoon", appearance: { mode: "light", accent: "teal", background: "tinted" } },
+];
+
+export function sameAppearance(a: Appearance, b: Appearance): boolean {
+  return a.mode === b.mode && a.accent === b.accent && a.background === b.background;
 }
 
-// "system" resolves against whatever the OS/browser reports right now —
-// callers re-resolve on every matchMedia change rather than caching this.
-// "crimson" is a direct pass-through like "light"/"dark" — there's no OS
-// signal for it, so it's only ever reachable via an explicit user choice.
-export function resolveTheme(preference: ThemePreference, systemPrefersDark: boolean): ResolvedTheme {
-  if (preference === "system") return systemPrefersDark ? "dark" : "light";
-  return preference;
+// Any missing or unknown field falls back to its default.
+export function normalizeAppearance(raw: unknown): Appearance {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  return {
+    mode: MODES.find((m) => m === r.mode) ?? DEFAULT_APPEARANCE.mode,
+    accent: ACCENTS.find((a) => a.key === r.accent)?.key ?? DEFAULT_APPEARANCE.accent,
+    background: BACKGROUNDS.find((b) => b === r.background) ?? DEFAULT_APPEARANCE.background,
+  };
 }
 
-// Guarded on `localStorage` rather than `window` so this (and the read/write
-// helpers below) can be unit-tested in Vitest's default Node environment by
-// stubbing a minimal `globalThis.localStorage`, without pulling in jsdom.
-export function isStorageAvailable(): boolean {
-  return typeof localStorage !== "undefined";
+// Takes the two raw localStorage values so it can double as a cheap,
+// comparable snapshot for useSyncExternalStore.
+export function parseAppearance(stored: string | null, legacy: string | null): Appearance {
+  if (stored) {
+    try {
+      return normalizeAppearance(JSON.parse(stored));
+    } catch {
+      return DEFAULT_APPEARANCE;
+    }
+  }
+  if (legacy === "crimson") return CRIMSON_NIGHT;
+  return normalizeAppearance({ mode: legacy });
+}
+
+function readRaw(key: string): string | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage.getItem(key);
+  } catch {
+    // Storage blocked (e.g. some private-browsing modes).
+    return null;
+  }
+}
+
+export function readStoredAppearance(): Appearance {
+  return parseAppearance(readRaw(APPEARANCE_STORAGE_KEY), readRaw(LEGACY_THEME_STORAGE_KEY));
+}
+
+export function writeStoredAppearance(appearance: Appearance): void {
+  try {
+    localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify(appearance));
+  } catch {
+    // Quota/blocked — the choice just won't survive a refresh.
+  }
 }
 
 export function systemPrefersDark(): boolean {
@@ -34,59 +107,28 @@ export function systemPrefersDark(): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-// No stored/valid preference (new user, private browsing, corrupted value)
-// falls back to "system" — identical to this app's behavior before this
-// setting existed, when every dark: utility just followed the OS directly.
-export function readStoredThemePreference(): ThemePreference {
-  if (!isStorageAvailable()) return "system";
-  try {
-    const raw = localStorage.getItem(THEME_STORAGE_KEY);
-    return isThemePreference(raw) ? raw : "system";
-  } catch {
-    // Storage disabled/blocked (e.g. some private-browsing modes) — treat
-    // exactly like "nothing stored yet".
-    return "system";
-  }
+export function resolveMode(mode: Mode, systemDark: boolean): ResolvedMode {
+  if (mode === "system") return systemDark ? "dark" : "light";
+  return mode;
 }
 
-export function writeStoredThemePreference(preference: ThemePreference): void {
-  if (!isStorageAvailable()) return;
-  try {
-    localStorage.setItem(THEME_STORAGE_KEY, preference);
-  } catch {
-    // Quota/blocked — the preference just won't survive a refresh; the
-    // in-memory state this tick is still correct.
-  }
+// Whether the `themed:` styles apply. Plain mono is the base design, so it
+// needs none; a black background does, even without a colour.
+export function isThemed({ accent, background }: Appearance, resolved: ResolvedMode): boolean {
+  return accent !== "mono" || (background === "black" && resolved === "dark");
 }
 
-// <meta name="theme-color"> pair for the resolved themes, matching the
-// app's existing palette: light mirrors body's bg-zinc-50, dark reuses the
-// value already hardcoded in app/layout.tsx's (static, SSR-time) viewport
-// export and public/manifest.json's theme_color. crimson reuses the brand
-// kit's Obsidian page background (see app/globals.css's crimson tokens).
-export const THEME_COLOR: Record<ResolvedTheme, string> = {
-  light: "#fafafa",
-  dark: "#18181b",
-  crimson: "#070708",
-};
+// <meta name="theme-color">: browser chrome / PWA status bar.
+export const THEME_COLOR: Record<ResolvedMode, string> = { light: "#fafafa", dark: "#18181b" };
 
-// Applies a resolved theme to the live document: toggles the `.dark` class
-// Tailwind's custom dark variant (see app/globals.css) keys off of, syncs
-// `color-scheme` so native form controls/scrollbars render correctly, and
-// keeps the <meta name="theme-color"> tag (browser chrome / PWA status bar)
-// in step with a manual override rather than only the OS setting.
-//
-// "crimson" also toggles `.dark` alongside its own `.crimson` class —
-// Crimson Night is visually a dark theme, so any element that only has a
-// `dark:` override and no bespoke `crimson:` one yet still renders sensibly
-// instead of falling back to light-mode white/zinc-50 surfaces.
-export function applyResolvedTheme(resolved: ResolvedTheme): void {
+export function applyAppearance(appearance: Appearance, resolved: ResolvedMode): void {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
-  root.classList.toggle("dark", resolved !== "light");
-  root.classList.toggle("crimson", resolved === "crimson");
-  root.style.colorScheme = resolved === "light" ? "light" : "dark";
-  root.dataset.theme = resolved;
+  root.classList.toggle("dark", resolved === "dark");
+  root.classList.toggle("themed", isThemed(appearance, resolved));
+  root.style.colorScheme = resolved;
+  root.dataset.accent = appearance.accent;
+  root.dataset.background = appearance.background;
 
   let meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) {
@@ -98,13 +140,24 @@ export function applyResolvedTheme(resolved: ResolvedTheme): void {
 }
 
 // Runs once, synchronously, before React hydrates (see the inline <script>
-// in app/layout.tsx) so the correct theme is on <html> before first paint —
-// otherwise a returning dark-mode user would see a flash of the light
-// default (or vice versa) while the JS bundle loads and ThemeProvider mounts.
+// in app/layout.tsx) so the right look is on <html> before first paint.
 //
-// This duplicates isThemePreference/resolveTheme's logic rather than
-// importing them: an inline bootstrap script can't `import` a module, and
-// must run standalone before any bundle executes. Keep the two in sync if
-// the resolution rules ever change. Never interpolate request/user data into
-// this string — it must stay a fixed, static script body.
-export const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var k="${THEME_STORAGE_KEY}";var s=localStorage.getItem(k);var p=(s==="light"||s==="dark"||s==="system"||s==="crimson")?s:"system";var d=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var r=p==="system"?(d?"dark":"light"):p;var e=document.documentElement;e.classList.toggle("dark",r!=="light");e.classList.toggle("crimson",r==="crimson");e.style.colorScheme=r==="light"?"light":"dark";e.setAttribute("data-theme",r);var m=document.querySelector('meta[name="theme-color"]');if(m){var c=r==="crimson"?"${THEME_COLOR.crimson}":(r==="dark"?"${THEME_COLOR.dark}":"${THEME_COLOR.light}");m.setAttribute("content",c);}}catch(e){}})();`;
+// An inline script can't import, so this repeats parseAppearance,
+// resolveMode, isThemed and applyAppearance — tests/lib/theme.test.ts runs
+// both and compares them. Only fixed constants are interpolated; never put
+// request or user data in this string.
+export const THEME_BOOTSTRAP_SCRIPT = `(function(){try{
+var s=localStorage.getItem("${APPEARANCE_STORAGE_KEY}"),l=localStorage.getItem("${LEGACY_THEME_STORAGE_KEY}"),a={};
+if(s){try{a=JSON.parse(s)||{}}catch(e){}}else a=l==="crimson"?${JSON.stringify(CRIMSON_NIGHT)}:{mode:l};
+function pick(v,o,d){return o.indexOf(v)>=0?v:d}
+var m=pick(a.mode,${JSON.stringify(MODES)},"${DEFAULT_APPEARANCE.mode}"),
+c=pick(a.accent,${JSON.stringify(ACCENTS.map((a) => a.key))},"${DEFAULT_APPEARANCE.accent}"),
+b=pick(a.background,${JSON.stringify(BACKGROUNDS)},"${DEFAULT_APPEARANCE.background}");
+var d=m==="dark"||(m==="system"&&!!window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+var e=document.documentElement;
+e.classList.toggle("dark",d);
+e.classList.toggle("themed",c!=="mono"||(b==="black"&&d));
+e.style.colorScheme=d?"dark":"light";
+e.setAttribute("data-accent",c);e.setAttribute("data-background",b);
+var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content",d?"${THEME_COLOR.dark}":"${THEME_COLOR.light}");
+}catch(e){}})();`;

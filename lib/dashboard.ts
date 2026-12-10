@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { addDaysToDateStr } from "@/lib/dates";
 import { loadScheduleOccurrences } from "@/lib/calendar/scheduleRange";
 import { loadHabits } from "@/lib/habitsData";
+import { toClientEntry } from "@/lib/noteLock";
 
 // Windows the "Today" dashboard reads around the current date. Kept in
 // sync with the same-named constants in app/page.tsx: far enough back to
@@ -39,6 +40,7 @@ export async function loadDashboardData(userId: string, today: string) {
     // hiccup take the rest of the dashboard down with it.
     prisma.notebookEntry
       .findFirst({ where: { userId, journalDate: today } })
+      .then((entry) => entry && toClientEntry(entry))
       .catch(() => null),
   ]);
 

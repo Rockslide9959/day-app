@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
+import { isUnlocked, toClientEntry, unlockTokenFrom } from "@/lib/noteLock";
 import { validateEntryType, validateJournalDate, validateNotebookTags, validateNotebookTitle } from "@/lib/validation";
 import { notebookOrderKey } from "@/lib/notebookFormat";
 import { resolveContentUpdate } from "@/lib/richText";
@@ -9,8 +10,10 @@ import { deleteAttachmentsFor } from "@/lib/attachments";
 
 export const dynamic = "force-dynamic";
 
+const LOCKED_ERROR = { error: "This note is private. Unlock it first." };
+
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const userId = await getCurrentUserId();
@@ -34,7 +37,7 @@ export async function GET(
   const prevId = index > 0 ? all[index - 1].id : null;
   const nextId = index >= 0 && index < all.length - 1 ? all[index + 1].id : null;
 
-  return NextResponse.json({ ...entry, neighbors: { prevId, nextId } });
+  return NextResponse.json({ ...toClientEntry(entry, isUnlocked(entry, unlockTokenFrom(req))), neighbors: { prevId, nextId } });
 }
 
 export async function PATCH(
@@ -92,10 +95,11 @@ export async function PATCH(
     if (entryTypeError) return NextResponse.json({ error: entryTypeError }, { status: 400 });
   }
 
-  if (entryTypeRequested || journalDateRequested) {
-    const current = await prisma.notebookEntry.findFirst({ where: { id, userId } });
-    if (!current) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const current = await prisma.notebookEntry.findFirst({ where: { id, userId } });
+  if (!current) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!isUnlocked(current, unlockTokenFrom(req))) return NextResponse.json(LOCKED_ERROR, { status: 423 });
 
+  if (entryTypeRequested || journalDateRequested) {
     const nextEntryType = entryTypeRequested ? body.entryType : current.entryType;
     const nextJournalDate: string | null =
       nextEntryType === "note"
@@ -126,21 +130,27 @@ export async function PATCH(
     data.journalDate = nextJournalDate;
   }
 
-  const result = await prisma.notebookEntry.updateMany({ where: { id, userId }, data });
+  // Matching on lockHash closes the gap between the check above and this
+  // write, in case the note was made private in between.
+  const result = await prisma.notebookEntry.updateMany({ where: { id, userId, lockHash: current.lockHash }, data });
   if (result.count === 0) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const entry = await prisma.notebookEntry.findUnique({ where: { id } });
-  return NextResponse.json(entry);
+  return NextResponse.json(entry && toClientEntry(entry, entry.lockHash === current.lockHash));
 }
 
 export async function DELETE(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const userId = await getCurrentUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  const result = await prisma.notebookEntry.deleteMany({ where: { id, userId } });
+  const current = await prisma.notebookEntry.findFirst({ where: { id, userId } });
+  if (!current) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!isUnlocked(current, unlockTokenFrom(req))) return NextResponse.json(LOCKED_ERROR, { status: 423 });
+
+  const result = await prisma.notebookEntry.deleteMany({ where: { id, userId, lockHash: current.lockHash } });
   if (result.count === 0) return NextResponse.json({ error: "Not found" }, { status: 404 });
   await deleteAttachmentsFor(userId, "notebook", id);
   return NextResponse.json({ ok: true });

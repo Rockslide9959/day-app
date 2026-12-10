@@ -184,28 +184,28 @@ export default function QuickAddSheet({ onClose }: { onClose: () => void }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="quick-add-in max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl sm:rounded-3xl dark:bg-zinc-900 crimson:bg-crimson-surface"
+        className="quick-add-in max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl sm:rounded-3xl dark:bg-zinc-900 themed:bg-theme-surface"
       >
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-linear-to-br from-violet-500 to-fuchsia-500 text-sm text-white crimson:from-crimson-accent crimson:to-crimson-highlight">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-linear-to-br from-violet-500 to-fuchsia-500 text-sm text-white themed:from-theme-solid themed:to-theme-solid-deep">
               ✦
             </span>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">Quick add</h2>
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50 themed:text-theme-text">Quick add</h2>
             {ai && (
-              <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 crimson:bg-crimson-accent/20 crimson:text-crimson-highlight">
+              <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 themed:bg-theme-accent/20 themed:text-theme-highlight">
                 AI
               </span>
             )}
           </div>
-          <button onClick={onClose} aria-label="Close" className="h-8 w-8 rounded-full text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 crimson:text-crimson-text-muted crimson:hover:bg-crimson-raised">
+          <button onClick={onClose} aria-label="Close" className="h-8 w-8 rounded-full text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 themed:text-theme-text-muted themed:hover:bg-theme-raised">
             ✕
           </button>
         </div>
 
         {results ? (
           <div>
-            <p className="mb-3 text-sm font-medium text-zinc-700 dark:text-zinc-200 crimson:text-crimson-text">
+            <p className="mb-3 text-sm font-medium text-zinc-700 dark:text-zinc-200 themed:text-theme-text">
               {results.every((r) => r.ok) ? "Done ✨" : "Mostly done"}
             </p>
             <ul className="mb-4 space-y-2">
@@ -214,18 +214,18 @@ export default function QuickAddSheet({ onClose }: { onClose: () => void }) {
                   key={i}
                   className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 ring-1 transition ${
                     undone.has(i)
-                      ? "opacity-50 ring-zinc-200 dark:ring-zinc-800 crimson:ring-crimson-border"
+                      ? "opacity-50 ring-zinc-200 dark:ring-zinc-800 themed:ring-theme-border"
                       : r.ok
-                        ? "bg-emerald-50/60 ring-emerald-200/70 dark:bg-emerald-950/20 dark:ring-emerald-900/50 crimson:bg-crimson-raised crimson:ring-crimson-border"
+                        ? "bg-emerald-50/60 ring-emerald-200/70 dark:bg-emerald-950/20 dark:ring-emerald-900/50 themed:bg-theme-raised themed:ring-theme-border"
                         : "bg-red-50 ring-red-200 dark:bg-red-950/30 dark:ring-red-900/50"
                   }`}
                 >
                   <span className="text-xl leading-none">{r.icon}</span>
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-sm font-medium text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text ${undone.has(i) ? "line-through" : ""}`}>
+                    <span className={`block truncate text-sm font-medium text-zinc-900 dark:text-zinc-50 themed:text-theme-text ${undone.has(i) ? "line-through" : ""}`}>
                       {r.title}
                     </span>
-                    <span className="block truncate text-xs text-zinc-500 crimson:text-crimson-text-secondary">
+                    <span className="block truncate text-xs text-zinc-500 themed:text-theme-text-secondary">
                       {undone.has(i) ? "Undone" : r.ok ? r.detail : r.error}
                     </span>
                   </span>
@@ -235,7 +235,7 @@ export default function QuickAddSheet({ onClose }: { onClose: () => void }) {
                         <Link
                           href={r.href}
                           onClick={onClose}
-                          className="rounded-full px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800 crimson:text-crimson-text-secondary crimson:hover:bg-crimson-surface"
+                          className="rounded-full px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800 themed:text-theme-text-secondary themed:hover:bg-theme-surface"
                         >
                           View
                         </Link>
@@ -243,7 +243,7 @@ export default function QuickAddSheet({ onClose }: { onClose: () => void }) {
                       {r.undo && (
                         <button
                           onClick={() => undo(i, r)}
-                          className="rounded-full px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800 crimson:text-crimson-text-secondary crimson:hover:bg-crimson-surface"
+                          className="rounded-full px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-800 themed:text-theme-text-secondary themed:hover:bg-theme-surface"
                         >
                           Undo
                         </button>
@@ -256,13 +256,13 @@ export default function QuickAddSheet({ onClose }: { onClose: () => void }) {
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={addAnother}
-                className="rounded-2xl bg-zinc-100 py-3 text-sm font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 crimson:bg-crimson-raised crimson:text-crimson-text"
+                className="rounded-2xl bg-zinc-100 py-3 text-sm font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 themed:bg-theme-raised themed:text-theme-text"
               >
                 Add another
               </button>
               <button
                 onClick={onClose}
-                className="rounded-2xl bg-zinc-900 py-3 text-sm font-semibold text-white dark:bg-zinc-50 dark:text-zinc-900 crimson:bg-crimson-accent crimson:text-crimson-text"
+                className="rounded-2xl bg-zinc-900 py-3 text-sm font-semibold text-white dark:bg-zinc-50 dark:text-zinc-900 themed:bg-theme-accent themed:text-theme-on-accent"
               >
                 Done
               </button>
@@ -275,7 +275,7 @@ export default function QuickAddSheet({ onClose }: { onClose: () => void }) {
               submit();
             }}
           >
-            <div className="relative rounded-2xl bg-zinc-50 ring-1 ring-zinc-200 transition focus-within:ring-2 focus-within:ring-violet-400 dark:bg-zinc-950 dark:ring-zinc-800 crimson:bg-crimson-obsidian crimson:ring-crimson-border crimson:focus-within:ring-crimson-accent">
+            <div className="relative rounded-2xl bg-zinc-50 ring-1 ring-zinc-200 transition focus-within:ring-2 focus-within:ring-violet-400 dark:bg-zinc-950 dark:ring-zinc-800 themed:bg-theme-page themed:ring-theme-border themed:focus-within:ring-theme-accent">
               <textarea
                 ref={inputRef}
                 value={text}
@@ -290,7 +290,7 @@ export default function QuickAddSheet({ onClose }: { onClose: () => void }) {
                 placeholder="Add anything… “dinner with Sam Friday 7pm”"
                 aria-label="What do you want to add?"
                 disabled={busy}
-                className="block w-full resize-none bg-transparent px-4 py-3.5 pr-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-[15px] leading-snug outline-none placeholder:text-zinc-400 disabled:opacity-60 crimson:placeholder:text-crimson-text-muted"
+                className="block w-full resize-none bg-transparent px-4 py-3.5 pr-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-[15px] leading-snug outline-none placeholder:text-zinc-400 disabled:opacity-60 themed:placeholder:text-theme-text-muted"
               />
               <div className="absolute bottom-2 right-2 flex gap-1.5">
                 {speechSupported && (
@@ -301,7 +301,7 @@ export default function QuickAddSheet({ onClose }: { onClose: () => void }) {
                     className={`flex h-9 w-9 items-center justify-center rounded-xl transition ${
                       listening
                         ? "animate-pulse bg-rose-500 text-white"
-                        : "text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 crimson:text-crimson-text-muted crimson:hover:bg-crimson-raised"
+                        : "text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 themed:text-theme-text-muted themed:hover:bg-theme-raised"
                     }`}
                   >
                     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -314,7 +314,7 @@ export default function QuickAddSheet({ onClose }: { onClose: () => void }) {
                   type="submit"
                   disabled={!text.trim() || busy}
                   aria-label="Add"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-violet-500 to-fuchsia-500 text-white shadow-md transition active:scale-90 disabled:opacity-30 crimson:from-crimson-accent crimson:to-crimson-highlight"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-violet-500 to-fuchsia-500 text-white shadow-md transition active:scale-90 disabled:opacity-30 themed:from-theme-solid themed:to-theme-solid-deep"
                 >
                   {busy ? (
                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
@@ -328,23 +328,23 @@ export default function QuickAddSheet({ onClose }: { onClose: () => void }) {
             </div>
 
             {message && (
-              <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 crimson:bg-amber-950/40 crimson:text-amber-300">
+              <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
                 {message}
               </p>
             )}
 
             {preview.length > 0 ? (
               <div className="mt-3">
-                <p className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-400 crimson:text-crimson-text-muted">
+                <p className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-400 themed:text-theme-text-muted">
                   {busy ? "Adding…" : ai ? "Preview · AI double-checks on add" : "Will add"}
                 </p>
                 <ul className={`space-y-1.5 ${busy ? "animate-pulse" : ""}`}>
                   {preview.map((p, i) => (
-                    <li key={i} className="flex items-center gap-3 rounded-2xl bg-zinc-50 px-3 py-2.5 dark:bg-zinc-800/50 crimson:bg-crimson-raised">
+                    <li key={i} className="flex items-center gap-3 rounded-2xl bg-zinc-50 px-3 py-2.5 dark:bg-zinc-800/50 themed:bg-theme-raised">
                       <span className="text-lg leading-none">{p.icon}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">{p.title}</span>
-                        <span className="block truncate text-xs text-zinc-500 crimson:text-crimson-text-secondary">{p.detail}</span>
+                        <span className="block truncate text-sm font-medium text-zinc-900 dark:text-zinc-50 themed:text-theme-text">{p.title}</span>
+                        <span className="block truncate text-xs text-zinc-500 themed:text-theme-text-secondary">{p.detail}</span>
                       </span>
                     </li>
                   ))}
@@ -353,7 +353,7 @@ export default function QuickAddSheet({ onClose }: { onClose: () => void }) {
             ) : (
               !text.trim() && (
                 <div className="mt-4">
-                  <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-400 crimson:text-crimson-text-muted">
+                  <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-400 themed:text-theme-text-muted">
                     Try
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -365,13 +365,13 @@ export default function QuickAddSheet({ onClose }: { onClose: () => void }) {
                           setText(ex);
                           inputRef.current?.focus();
                         }}
-                        className="rounded-full bg-zinc-100 px-3 py-1.5 text-xs text-zinc-600 transition hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 crimson:bg-crimson-raised crimson:text-crimson-text-secondary"
+                        className="rounded-full bg-zinc-100 px-3 py-1.5 text-xs text-zinc-600 transition hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 themed:bg-theme-raised themed:text-theme-text-secondary"
                       >
                         {ex}
                       </button>
                     ))}
                   </div>
-                  <p className="mt-4 px-1 text-[11px] text-zinc-400 crimson:text-crimson-text-muted">
+                  <p className="mt-4 px-1 text-[11px] text-zinc-400 themed:text-theme-text-muted">
                     Events, deadlines, to-dos, habits, notes and journal entries. Put several on separate lines.
                   </p>
                 </div>

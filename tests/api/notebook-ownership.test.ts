@@ -62,7 +62,7 @@ describe("notebook ownership enforcement", () => {
 
   it("returns 404 when a logged-in user tries to edit someone else's entry", async () => {
     authMock.getCurrentUserId.mockResolvedValue("user-B");
-    prismaMock.notebookEntry.updateMany.mockResolvedValue({ count: 0 });
+    prismaMock.notebookEntry.findFirst.mockResolvedValue(null);
 
     const res = await patchEntry(
       req("http://localhost/api/notebook/user-A-entry", "PATCH", { title: "hijacked" }),
@@ -70,14 +70,15 @@ describe("notebook ownership enforcement", () => {
     );
 
     expect(res.status).toBe(404);
-    expect(prismaMock.notebookEntry.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: "user-A-entry", userId: "user-B" } })
-    );
+    expect(prismaMock.notebookEntry.findFirst).toHaveBeenCalledWith({
+      where: { id: "user-A-entry", userId: "user-B" },
+    });
+    expect(prismaMock.notebookEntry.updateMany).not.toHaveBeenCalled();
   });
 
   it("returns 404 when a logged-in user tries to delete someone else's entry", async () => {
     authMock.getCurrentUserId.mockResolvedValue("user-B");
-    prismaMock.notebookEntry.deleteMany.mockResolvedValue({ count: 0 });
+    prismaMock.notebookEntry.findFirst.mockResolvedValue(null);
 
     const res = await deleteEntry(req("http://localhost/api/notebook/user-A-entry", "DELETE"), {
       params: Promise.resolve({ id: "user-A-entry" }),
@@ -88,6 +89,7 @@ describe("notebook ownership enforcement", () => {
 
   it("succeeds when the entry actually belongs to the requesting user", async () => {
     authMock.getCurrentUserId.mockResolvedValue("user-A");
+    prismaMock.notebookEntry.findFirst.mockResolvedValue({ id: "user-A-entry", userId: "user-A", lockHash: null });
     prismaMock.notebookEntry.deleteMany.mockResolvedValue({ count: 1 });
 
     const res = await deleteEntry(req("http://localhost/api/notebook/user-A-entry", "DELETE"), {
@@ -109,7 +111,7 @@ describe("notebook ownership enforcement", () => {
 
   it("returns 404 when a logged-in user tries to overwrite someone else's entry with rich content", async () => {
     authMock.getCurrentUserId.mockResolvedValue("user-B");
-    prismaMock.notebookEntry.updateMany.mockResolvedValue({ count: 0 });
+    prismaMock.notebookEntry.findFirst.mockResolvedValue(null);
 
     const res = await patchEntry(
       req("http://localhost/api/notebook/user-A-entry", "PATCH", {
@@ -119,9 +121,10 @@ describe("notebook ownership enforcement", () => {
     );
 
     expect(res.status).toBe(404);
-    expect(prismaMock.notebookEntry.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: "user-A-entry", userId: "user-B" } })
-    );
+    expect(prismaMock.notebookEntry.findFirst).toHaveBeenCalledWith({
+      where: { id: "user-A-entry", userId: "user-B" },
+    });
+    expect(prismaMock.notebookEntry.updateMany).not.toHaveBeenCalled();
   });
 
   it("Previous/Next neighbor computation never crosses a user boundary", async () => {

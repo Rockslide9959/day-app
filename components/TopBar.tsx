@@ -46,7 +46,7 @@ export default function TopBar() {
           onClick={() => setQuickAddOpen(true)}
           aria-label="Quick add"
           title="Quick add (Ctrl+K)"
-          className={`${BUTTON} bg-linear-to-br from-violet-500 to-fuchsia-500 text-white shadow-md shadow-fuchsia-500/30 crimson:from-crimson-accent crimson:to-crimson-highlight crimson:shadow-crimson-accent/40`}
+          className={`${BUTTON} bg-linear-to-br from-violet-500 to-fuchsia-500 text-white shadow-md shadow-fuchsia-500/30 themed:from-theme-solid themed:to-theme-solid-deep themed:shadow-theme-accent/40`}
         >
           {style === "emoji" ? (
             <span className="text-base leading-none">⚡</span>
@@ -67,8 +67,8 @@ export default function TopBar() {
               aria-label={tab.label}
               className={`${BUTTON} ${
                 active
-                  ? "bg-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50 crimson:bg-crimson-surface crimson:text-crimson-accent"
-                  : "bg-white/70 text-zinc-500 dark:bg-zinc-900/70 dark:text-zinc-400 crimson:bg-crimson-obsidian/70 crimson:text-crimson-text-muted"
+                  ? "bg-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50 themed:bg-theme-surface themed:text-theme-highlight"
+                  : "bg-white/70 text-zinc-500 dark:bg-zinc-900/70 dark:text-zinc-400 themed:bg-theme-page/70 themed:text-theme-text-muted"
               }`}
             >
               {style === "emoji" ? (

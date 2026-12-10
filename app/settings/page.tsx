@@ -1,38 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DEFAULT_CATEGORIES } from "@/lib/calendar/categories";
-import { useTheme } from "@/components/ThemeProvider";
-import { useIconStyle } from "@/components/IconStyleProvider";
+import CustomizationSettings from "@/components/settings/CustomizationSettings";
 import PasswordInput from "@/components/PasswordInput";
-import type { ThemePreference } from "@/lib/theme";
-import type { IconStyle } from "@/lib/iconStyle";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import PushToggle from "@/components/PushToggle";
 import PageHeader from "@/components/ui/PageHeader";
-import SegmentedControl from "@/components/ui/SegmentedControl";
 import { PRIMARY_BUTTON, stagger } from "@/components/ui/styles";
+import { clearDashboardCache } from "@/lib/dashboardCache";
 
 type Category = { id: string | null; name: string; colorHex: string; custom: boolean };
 
-const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "system", label: "System" },
-  { value: "crimson", label: "Crimson" },
-];
-
-const ICON_STYLE_OPTIONS: { value: IconStyle; label: string }[] = [
-  { value: "png", label: "Icons" },
-  { value: "emoji", label: "Emoji" },
-];
-
 export default function SettingsPage() {
   const router = useRouter();
-  const { preference, setPreference } = useTheme();
-  const { style, setStyle } = useIconStyle();
   const [username, setUsername] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
@@ -55,6 +40,7 @@ export default function SettingsPage() {
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         setUsername(data?.username ?? null);
+        setIsAdmin(data?.isAdmin === true);
         if (data?.todoReminderEnabled !== undefined) setTodoReminderEnabled(data.todoReminderEnabled);
         if (data?.todoReminderTime) setTodoReminderTime(data.todoReminderTime);
         setTodoReminderLoaded(true);
@@ -90,6 +76,7 @@ export default function SettingsPage() {
 
   async function logout() {
     setLoggingOut(true);
+    clearDashboardCache();
     await fetch("/api/auth/logout", { method: "POST" });
     router.replace("/login");
     router.refresh();
@@ -164,11 +151,11 @@ export default function SettingsPage() {
       <PageHeader eyebrow="Preferences" title="Settings" subtitle="Make Day yours." />
 
       <Section title="Account">
-        <div className="flex items-center justify-between rounded-3xl bg-white px-4 ring-1 ring-zinc-900/5 dark:ring-white/10 crimson:ring-crimson-border py-3 shadow-sm dark:bg-zinc-900 crimson:bg-crimson-surface">
-          <span className="flex min-w-0 items-center gap-3 text-sm text-zinc-800 dark:text-zinc-100 crimson:text-crimson-text">
+        <div className="flex items-center justify-between rounded-3xl bg-white px-4 ring-1 ring-zinc-900/5 dark:ring-white/10 themed:ring-theme-border py-3 shadow-sm dark:bg-zinc-900 themed:bg-theme-surface">
+          <span className="flex min-w-0 items-center gap-3 text-sm text-zinc-800 dark:text-zinc-100 themed:text-theme-text">
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-violet-500 to-fuchsia-500 text-base font-bold uppercase text-white shadow-md shadow-fuchsia-500/30 crimson:from-crimson-accent crimson:to-crimson-highlight crimson:shadow-crimson-accent/30"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-violet-500 to-fuchsia-500 text-base font-bold uppercase text-white shadow-md shadow-fuchsia-500/30 themed:from-theme-solid themed:to-theme-solid-deep themed:shadow-theme-accent/30"
             >
               {username ? username[0] : "·"}
             </span>
@@ -185,17 +172,26 @@ export default function SettingsPage() {
           <button
             onClick={logout}
             disabled={loggingOut}
-            className="shrink-0 rounded-full bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70 crimson:bg-crimson-accent/15 crimson:text-crimson-highlight crimson:hover:bg-crimson-accent/25"
+            className="shrink-0 rounded-full bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70"
           >
             {loggingOut ? "Logging out…" : "Log out"}
           </button>
         </div>
+        {isAdmin && (
+          <Link
+            href="/admin"
+            className="mt-2 flex items-center justify-between rounded-3xl bg-white px-4 ring-1 ring-zinc-900/5 dark:ring-white/10 themed:ring-theme-border py-3 text-sm font-medium text-zinc-900 shadow-sm hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-50 dark:hover:bg-zinc-800 themed:bg-theme-surface themed:text-theme-text themed:hover:bg-theme-raised"
+          >
+            <span>🛡️ Admin: manage accounts</span>
+            <span aria-hidden="true" className="text-zinc-400 themed:text-theme-text-muted">›</span>
+          </Link>
+        )}
       </Section>
 
       <Section title="Change password">
         <form
           onSubmit={changePassword}
-          className="space-y-2 rounded-3xl bg-white p-4 ring-1 ring-zinc-900/5 dark:ring-white/10 crimson:ring-crimson-border shadow-sm dark:bg-zinc-900 crimson:bg-crimson-surface"
+          className="space-y-2 rounded-3xl bg-white p-4 ring-1 ring-zinc-900/5 dark:ring-white/10 themed:ring-theme-border shadow-sm dark:bg-zinc-900 themed:bg-theme-surface"
         >
           <PasswordInput
             value={currentPassword}
@@ -215,9 +211,9 @@ export default function SettingsPage() {
             placeholder="Confirm new password"
             autoComplete="new-password"
           />
-          {passwordError && <p className="nudge text-xs text-red-500 crimson:text-crimson-highlight">{passwordError}</p>}
+          {passwordError && <p className="nudge text-xs text-red-500">{passwordError}</p>}
           {passwordSuccess && (
-            <p className="check-pop text-xs text-green-600 dark:text-green-400 crimson:text-emerald-400">✓ Password updated.</p>
+            <p className="check-pop text-xs text-green-600 dark:text-green-400">✓ Password updated.</p>
           )}
           <button
             type="submit"
@@ -229,23 +225,12 @@ export default function SettingsPage() {
         </form>
       </Section>
 
-      <Section title="Appearance">
-        <p className="mb-3 text-xs text-zinc-500 crimson:text-crimson-text-secondary">
-          Choose how Day looks on this device. System automatically matches your
-          device&apos;s light or dark setting.
-        </p>
-        <SegmentedControl label="Theme" options={THEME_OPTIONS} value={preference} onChange={setPreference} />
-      </Section>
-
-      <Section title="Navigation icons">
-        <p className="mb-3 text-xs text-zinc-500 crimson:text-crimson-text-secondary">
-          Choose how the bottom navigation and the Settings icon look on this device.
-        </p>
-        <SegmentedControl label="Icon style" options={ICON_STYLE_OPTIONS} value={style} onChange={setStyle} />
+      <Section title="Customization">
+        <CustomizationSettings />
       </Section>
 
       <Section title="Categories">
-        <p className="mb-3 text-xs text-zinc-500 crimson:text-crimson-text-secondary">
+        <p className="mb-3 text-xs text-zinc-500 themed:text-theme-text-secondary">
           Built-in categories are always available. Add your own for anything more specific.
         </p>
 
@@ -257,39 +242,39 @@ export default function SettingsPage() {
               <li
                 key={c.name}
                 style={stagger(i)}
-                className="item-in flex items-center justify-between rounded-2xl bg-white px-4 ring-1 ring-zinc-900/5 dark:ring-white/10 crimson:ring-crimson-border py-2.5 shadow-sm dark:bg-zinc-900 crimson:bg-crimson-surface"
+                className="item-in flex items-center justify-between rounded-2xl bg-white px-4 ring-1 ring-zinc-900/5 dark:ring-white/10 themed:ring-theme-border py-2.5 shadow-sm dark:bg-zinc-900 themed:bg-theme-surface"
               >
-                <span className="flex items-center gap-2 text-sm text-zinc-800 dark:text-zinc-100 crimson:text-crimson-text">
+                <span className="flex items-center gap-2 text-sm text-zinc-800 dark:text-zinc-100 themed:text-theme-text">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.colorHex }} />
                   {c.name}
                 </span>
                 {c.custom && c.id ? (
                   <button
                     onClick={() => removeCategory(c.id!)}
-                    className="text-xs text-zinc-300 hover:text-red-500 crimson:text-crimson-text-secondary crimson:hover:text-crimson-accent"
+                    className="text-xs text-zinc-300 hover:text-red-500 themed:text-theme-text-secondary themed:hover:text-red-500"
                   >
                     Remove
                   </button>
                 ) : (
-                  <span className="text-xs text-zinc-300 crimson:text-crimson-text-muted">Built-in</span>
+                  <span className="text-xs text-zinc-300 themed:text-theme-text-muted">Built-in</span>
                 )}
               </li>
             ))}
           </ul>
         )}
 
-        <form onSubmit={addCategory} className="flex gap-2 rounded-3xl bg-white p-3 ring-1 ring-zinc-900/5 dark:ring-white/10 crimson:ring-crimson-border shadow-sm dark:bg-zinc-900 crimson:bg-crimson-surface">
+        <form onSubmit={addCategory} className="flex gap-2 rounded-3xl bg-white p-3 ring-1 ring-zinc-900/5 dark:ring-white/10 themed:ring-theme-border shadow-sm dark:bg-zinc-900 themed:bg-theme-surface">
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="New category name"
-            className="min-w-0 flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 crimson:border-crimson-border crimson:bg-crimson-raised crimson:focus:border-crimson-accent"
+            className="min-w-0 flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm outline-none focus:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 themed:border-theme-border themed:bg-theme-raised themed:focus:border-theme-accent"
           />
           <input
             type="color"
             value={color}
             onChange={(e) => setColor(e.target.value)}
-            className="h-9 w-9 shrink-0 rounded-lg border border-zinc-200 dark:border-zinc-700 crimson:border-crimson-border"
+            className="h-9 w-9 shrink-0 rounded-lg border border-zinc-200 dark:border-zinc-700 themed:border-theme-border"
           />
           <button
             type="submit"
@@ -298,7 +283,7 @@ export default function SettingsPage() {
             Add
           </button>
         </form>
-        {error && <p className="mt-2 text-xs text-red-500 crimson:text-crimson-highlight">{error}</p>}
+        {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
       </Section>
 
       <Section title="Notifications">
@@ -306,14 +291,14 @@ export default function SettingsPage() {
       </Section>
 
       <Section title="Daily to-do reminder">
-        <p className="mb-3 text-xs text-zinc-500 crimson:text-crimson-text-secondary">
+        <p className="mb-3 text-xs text-zinc-500 themed:text-theme-text-secondary">
           If you still have unfinished to-dos by this time, Day shows a reminder on Today and — if
           you&apos;ve turned on push notifications above — sends a notification too.
         </p>
-        <div className="flex items-center justify-between gap-3 rounded-3xl bg-white px-4 ring-1 ring-zinc-900/5 dark:ring-white/10 crimson:ring-crimson-border py-3 shadow-sm dark:bg-zinc-900 crimson:bg-crimson-surface">
+        <div className="flex items-center justify-between gap-3 rounded-3xl bg-white px-4 ring-1 ring-zinc-900/5 dark:ring-white/10 themed:ring-theme-border py-3 shadow-sm dark:bg-zinc-900 themed:bg-theme-surface">
           <div>
-            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">Remind me</p>
-            <p className="text-xs text-zinc-500 crimson:text-crimson-text-secondary">
+            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50 themed:text-theme-text">Remind me</p>
+            <p className="text-xs text-zinc-500 themed:text-theme-text-secondary">
               {todoReminderEnabled ? "On" : "Off"}
               {todoReminderSaving && " · Saving…"}
             </p>
@@ -326,31 +311,31 @@ export default function SettingsPage() {
             disabled={!todoReminderLoaded}
             className={`h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
               todoReminderEnabled
-                ? "bg-zinc-900 dark:bg-zinc-50 crimson:bg-crimson-accent"
-                : "bg-zinc-200 dark:bg-zinc-700 crimson:bg-crimson-raised"
+                ? "bg-zinc-900 dark:bg-zinc-50 themed:bg-theme-accent"
+                : "bg-zinc-200 dark:bg-zinc-700 themed:bg-theme-raised"
             }`}
           >
             <span
-              className={`block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow transition-transform dark:bg-zinc-900 crimson:bg-crimson-text ${
-                todoReminderEnabled ? "translate-x-5" : ""
+              className={`block h-5 w-5 translate-x-0.5 rounded-full bg-white shadow transition-transform dark:bg-zinc-900 ${
+                todoReminderEnabled ? "translate-x-5 themed:bg-theme-on-accent" : "themed:bg-theme-text-muted"
               }`}
             />
           </button>
         </div>
-        <label className="mt-2 flex items-center justify-between gap-3 rounded-3xl bg-white px-4 ring-1 ring-zinc-900/5 dark:ring-white/10 crimson:ring-crimson-border py-3 shadow-sm dark:bg-zinc-900 crimson:bg-crimson-surface">
-          <span className="text-sm font-medium text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">Reminder time</span>
+        <label className="mt-2 flex items-center justify-between gap-3 rounded-3xl bg-white px-4 ring-1 ring-zinc-900/5 dark:ring-white/10 themed:ring-theme-border py-3 shadow-sm dark:bg-zinc-900 themed:bg-theme-surface">
+          <span className="text-sm font-medium text-zinc-900 dark:text-zinc-50 themed:text-theme-text">Reminder time</span>
           <input
             type="time"
             value={todoReminderTime}
             onChange={(e) => changeTodoReminderTime(e.target.value)}
             disabled={!todoReminderLoaded || !todoReminderEnabled}
-            className="rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1.5 text-sm outline-none focus:border-zinc-400 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 crimson:border-crimson-border crimson:bg-crimson-raised crimson:focus:border-crimson-accent"
+            className="rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1.5 text-sm outline-none focus:border-zinc-400 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 themed:border-theme-border themed:bg-theme-raised themed:focus:border-theme-accent"
           />
         </label>
       </Section>
 
       <Section title="About notifications">
-        <p className="rounded-3xl bg-white px-4 ring-1 ring-zinc-900/5 dark:ring-white/10 crimson:ring-crimson-border py-3 text-xs text-zinc-500 shadow-sm dark:bg-zinc-900 crimson:bg-crimson-surface crimson:text-crimson-text-secondary">
+        <p className="rounded-3xl bg-white px-4 ring-1 ring-zinc-900/5 dark:ring-white/10 themed:ring-theme-border py-3 text-xs text-zinc-500 shadow-sm dark:bg-zinc-900 themed:bg-theme-surface themed:text-theme-text-secondary">
           Push notifications are used for the daily to-do reminder and work best when the app is
           installed — but like all web push, they can&apos;t reliably wake up your phone if the
           browser has been fully closed for a long time or the OS has aggressively stopped it in
@@ -364,8 +349,7 @@ export default function SettingsPage() {
 const SECTION_ICONS: Record<string, string> = {
   Account: "👤",
   "Change password": "🔑",
-  Appearance: "🎨",
-  "Navigation icons": "🧭",
+  Customization: "🎨",
   Categories: "🏷️",
   Notifications: "🔔",
   "Daily to-do reminder": "⏰",
@@ -375,11 +359,11 @@ const SECTION_ICONS: Record<string, string> = {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="mb-2.5 flex items-center gap-2 px-1 text-base font-bold text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">
+      <h2 className="mb-2.5 flex items-center gap-2 px-1 text-base font-bold text-zinc-900 dark:text-zinc-50 themed:text-theme-text">
         {SECTION_ICONS[title] && (
           <span
             aria-hidden="true"
-            className="flex h-7 w-7 items-center justify-center rounded-xl bg-zinc-100 text-sm dark:bg-zinc-800 crimson:bg-crimson-raised"
+            className="flex h-7 w-7 items-center justify-center rounded-xl bg-zinc-100 text-sm dark:bg-zinc-800 themed:bg-theme-raised"
           >
             {SECTION_ICONS[title]}
           </span>

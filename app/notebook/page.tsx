@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { monthLabel } from "@/lib/dates";
 import { NotebookEntryPreview, NotebookEntryFull } from "@/components/notebook/types";
+import LockIcon from "@/components/notebook/LockIcon";
 import NewEntryModal from "@/components/notebook/NewEntryModal";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import PageHeader from "@/components/ui/PageHeader";
@@ -143,7 +144,7 @@ function NotebookPageInner() {
         Search notebook
       </label>
       <div className="relative mb-3">
-        <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-zinc-400 crimson:text-crimson-text-muted">
+        <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-zinc-400 themed:text-theme-text-muted">
           🔍
         </span>
         <input
@@ -164,7 +165,7 @@ function NotebookPageInner() {
           id="notebook-sort"
           value={sort}
           onChange={(e) => setSort(e.target.value as SortOption)}
-          className="shrink-0 rounded-2xl bg-white px-3 py-2.5 text-xs font-medium text-zinc-600 shadow-sm outline-none ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-white/10 crimson:bg-crimson-surface crimson:text-crimson-text-secondary crimson:ring-crimson-border"
+          className="shrink-0 rounded-2xl bg-white px-3 py-2.5 text-xs font-medium text-zinc-600 shadow-sm outline-none ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-white/10 themed:bg-theme-surface themed:text-theme-text-secondary themed:ring-theme-border"
         >
           {SORT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -175,7 +176,7 @@ function NotebookPageInner() {
       </div>
 
       {error && (
-        <div className="nudge mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300 crimson:bg-crimson-accent/15 crimson:text-crimson-highlight">
+        <div className="nudge mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
           {error}
         </div>
       )}
@@ -220,6 +221,29 @@ function NotebookPageInner() {
 
 function EntryCard({ entry, index }: { entry: NotebookEntryPreview; index: number }) {
   const isJournal = entry.entryType === "journal";
+
+  if (entry.locked) {
+    return (
+      <li className="item-in" style={stagger(index)}>
+        <Link
+          href={`/notebook/${entry.id}`}
+          className="lift flex items-center gap-3 rounded-2xl bg-zinc-500 px-4 py-4 text-white shadow-md dark:bg-zinc-700"
+        >
+          <LockIcon className="h-9 w-9 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{entry.title}</span>
+            <p className="mt-0.5 text-xs">{isJournal ? entry.journalDate : "Note"} • Private</p>
+          </div>
+          {entry.pinned && (
+            <span className="shrink-0 self-start text-xs" aria-label="Pinned" title="Pinned">
+              📌
+            </span>
+          )}
+        </Link>
+      </li>
+    );
+  }
+
   const tags = entry.tags.split(",").map((t) => t.trim()).filter(Boolean);
 
   return (
@@ -232,35 +256,35 @@ function EntryCard({ entry, index }: { entry: NotebookEntryPreview; index: numbe
           aria-hidden="true"
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-lg transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${
             isJournal
-              ? "bg-violet-100 dark:bg-violet-950/50 crimson:bg-crimson-accent/15"
-              : "bg-sky-100 dark:bg-sky-950/50 crimson:bg-crimson-raised"
+              ? "bg-violet-100 dark:bg-violet-950/50 themed:bg-theme-accent/15"
+              : "bg-sky-100 dark:bg-sky-950/50 themed:bg-theme-raised"
           }`}
         >
           {isJournal ? "📓" : "📝"}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <span className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">{entry.title}</span>
+            <span className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50 themed:text-theme-text">{entry.title}</span>
             {entry.pinned && (
               <span className="shrink-0 text-xs" aria-label="Pinned" title="Pinned">
                 📌
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-xs text-zinc-500 crimson:text-crimson-text-secondary">
+          <p className="mt-0.5 text-xs text-zinc-500 themed:text-theme-text-secondary">
             <span className="font-medium">{isJournal ? entry.journalDate : "Note"}</span>
             {" · "}
             Edited {relativeEdited(entry.updatedAt)}
           </p>
           {entry.preview && (
-            <p className="mt-1.5 line-clamp-2 text-sm text-zinc-600 dark:text-zinc-300 crimson:text-crimson-text-secondary">{entry.preview}</p>
+            <p className="mt-1.5 line-clamp-2 text-sm text-zinc-600 dark:text-zinc-300 themed:text-theme-text-secondary">{entry.preview}</p>
           )}
           {tags.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400 crimson:bg-crimson-raised crimson:text-crimson-text-secondary"
+                  className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400 themed:bg-theme-raised themed:text-theme-text-secondary"
                 >
                   #{tag}
                 </span>

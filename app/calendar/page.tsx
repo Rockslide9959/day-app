@@ -321,7 +321,7 @@ export default function CalendarPage() {
       />
 
       <div className="relative mb-3">
-        <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-zinc-400 crimson:text-crimson-text-muted">
+        <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-zinc-400 themed:text-theme-text-muted">
           🔍
         </span>
         <input
@@ -349,7 +349,7 @@ export default function CalendarPage() {
             <div className="flex min-w-0 items-center justify-between gap-0.5 sm:justify-start">
               <button
                 onClick={goPrev}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 crimson:text-crimson-text-muted crimson:hover:bg-crimson-raised"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 themed:text-theme-text-muted themed:hover:bg-theme-raised"
                 aria-label="Previous"
               >
                 ←
@@ -358,13 +358,13 @@ export default function CalendarPage() {
                 key={title}
                 onClick={goToday}
                 title="Jump to today"
-                className="swap-in-next truncate rounded-full px-2.5 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-100 dark:text-zinc-50 dark:hover:bg-zinc-800 crimson:text-crimson-text crimson:hover:bg-crimson-raised"
+                className="swap-in-next truncate rounded-full px-2.5 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-100 dark:text-zinc-50 dark:hover:bg-zinc-800 themed:text-theme-text themed:hover:bg-theme-raised"
               >
                 {title}
               </button>
               <button
                 onClick={goNext}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 crimson:text-crimson-text-muted crimson:hover:bg-crimson-raised"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 themed:text-theme-text-muted themed:hover:bg-theme-raised"
                 aria-label="Next"
               >
                 →
@@ -383,8 +383,8 @@ export default function CalendarPage() {
             <div
               className={`nudge mb-4 rounded-2xl px-4 py-3 text-sm ${
                 usingCache
-                  ? "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 crimson:bg-amber-950/40 crimson:text-amber-300"
-                  : "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300 crimson:bg-crimson-accent/15 crimson:text-crimson-highlight"
+                  ? "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                  : "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300"
               }`}
             >
               {error}
@@ -492,16 +492,16 @@ function SearchResults({
             className={`${CARD} lift flex w-full items-center justify-between gap-3 px-4 py-3 text-left`}
           >
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">
+              <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50 themed:text-theme-text">
                 {ev.itemType === "task" && <span className="mr-1">{ev.completed ? "☑" : "☐"}</span>}
                 {ev.title}
               </p>
-              <p className="text-xs text-zinc-400 crimson:text-crimson-text-muted">
+              <p className="text-xs text-zinc-400 themed:text-theme-text-muted">
                 {ev.itemType === "task" ? `Due ${ev.date}` : ev.date}
                 {ev.category ? ` · ${ev.category}` : ""}
               </p>
             </div>
-            <span className="shrink-0 text-zinc-300 crimson:text-crimson-text-muted">→</span>
+            <span className="shrink-0 text-zinc-300 themed:text-theme-text-muted">→</span>
           </button>
         </li>
       ))}

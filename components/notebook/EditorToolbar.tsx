@@ -18,7 +18,7 @@ type BlockStyle = "paragraph" | "h1" | "h2";
 
 // ---------------------------------------------------------------------------
 // Icons — small inline SVGs (no icon library in the project). All use
-// currentColor so they pick up the button's light/dark/crimson text colour.
+// currentColor so they pick up the button's light/dark/themed text colour.
 // ---------------------------------------------------------------------------
 
 function Svg({ children }: { children: ReactNode }) {
@@ -118,7 +118,7 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div role="group" aria-label={label} className="flex shrink-0 flex-col items-center">
       <div className="flex items-center gap-0.5">{children}</div>
-      <span className="mt-1 hidden select-none text-[10px] font-medium uppercase tracking-wider text-zinc-400 sm:block dark:text-zinc-500 crimson:text-crimson-text-muted">
+      <span className="mt-1 hidden select-none text-[10px] font-medium uppercase tracking-wider text-zinc-400 sm:block dark:text-zinc-500 themed:text-theme-text-muted">
         {label}
       </span>
     </div>
@@ -129,7 +129,7 @@ function Divider() {
   return (
     <div
       aria-hidden
-      className="mx-1.5 w-px shrink-0 self-stretch bg-zinc-200 sm:my-0.5 dark:bg-zinc-700/80 crimson:bg-crimson-border"
+      className="mx-1.5 w-px shrink-0 self-stretch bg-zinc-200 sm:my-0.5 dark:bg-zinc-700/80 themed:bg-theme-border"
     />
   );
 }
@@ -147,10 +147,10 @@ function ToolButton({ btn }: { btn: ToolbarButton }) {
       // the editor's text selection before the click runs the command.
       onMouseDown={(e) => e.preventDefault()}
       onClick={btn.onRun}
-      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-35 dark:focus-visible:ring-zinc-500 crimson:focus-visible:ring-crimson-accent ${
+      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 disabled:cursor-not-allowed disabled:opacity-35 dark:focus-visible:ring-zinc-500 themed:focus-visible:ring-theme-accent ${
         btn.isActive
-          ? "bg-zinc-200/90 text-zinc-900 ring-1 ring-inset ring-zinc-300 dark:bg-zinc-700 dark:text-white dark:ring-zinc-600 crimson:bg-crimson-accent/15 crimson:text-crimson-highlight crimson:ring-crimson-accent/40"
-          : "text-zinc-600 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-900 enabled:active:bg-zinc-200 dark:text-zinc-300 dark:enabled:hover:bg-zinc-800 dark:enabled:hover:text-white dark:enabled:active:bg-zinc-700 crimson:text-crimson-text-secondary crimson:enabled:hover:bg-crimson-raised crimson:enabled:hover:text-crimson-text"
+          ? "bg-zinc-200/90 text-zinc-900 ring-1 ring-inset ring-zinc-300 dark:bg-zinc-700 dark:text-white dark:ring-zinc-600 themed:bg-theme-accent/15 themed:text-theme-highlight themed:ring-theme-accent/40"
+          : "text-zinc-600 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-900 enabled:active:bg-zinc-200 dark:text-zinc-300 dark:enabled:hover:bg-zinc-800 dark:enabled:hover:text-white dark:enabled:active:bg-zinc-700 themed:text-theme-text-secondary themed:enabled:hover:bg-theme-raised themed:enabled:hover:text-theme-text"
       }`}
     >
       {btn.icon}
@@ -227,7 +227,7 @@ export default function EditorToolbar({ editor }: { editor: Editor | null }) {
   if (!editor || !state) {
     return (
       <div
-        className="mb-2 h-[58px] rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 crimson:border-crimson-border crimson:bg-crimson-surface"
+        className="mb-2 h-[58px] rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 themed:border-theme-border themed:bg-theme-surface"
         aria-hidden
       />
     );
@@ -359,7 +359,7 @@ export default function EditorToolbar({ editor }: { editor: Editor | null }) {
     <div
       role="toolbar"
       aria-label="Formatting"
-      className="mb-2 flex items-stretch overflow-x-auto rounded-xl border border-zinc-200 bg-white px-2 py-1.5 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-none crimson:border-crimson-border crimson:bg-crimson-surface"
+      className="mb-2 flex items-stretch overflow-x-auto rounded-xl border border-zinc-200 bg-white px-2 py-1.5 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-none themed:border-theme-border themed:bg-theme-surface"
     >
       <Group label="History">
         {history.map((btn) => (
@@ -376,7 +376,7 @@ export default function EditorToolbar({ editor }: { editor: Editor | null }) {
             title="Text style"
             value={blockStyle}
             onChange={(e) => applyBlockStyle(editor, e.target.value as BlockStyle)}
-            className="h-8 w-[8.5rem] cursor-pointer appearance-none rounded-md border border-zinc-200 bg-zinc-50 pl-2.5 pr-7 text-sm text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus-visible:ring-zinc-500 crimson:border-crimson-border crimson:bg-crimson-raised crimson:text-crimson-text crimson:focus-visible:ring-crimson-accent"
+            className="h-8 w-[8.5rem] cursor-pointer appearance-none rounded-md border border-zinc-200 bg-zinc-50 pl-2.5 pr-7 text-sm text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-zinc-600 dark:focus-visible:ring-zinc-500 themed:border-theme-border themed:bg-theme-raised themed:text-theme-text themed:focus-visible:ring-theme-accent"
           >
             <option value="paragraph">Normal text</option>
             <option value="h1">Heading 1</option>
@@ -392,7 +392,7 @@ export default function EditorToolbar({ editor }: { editor: Editor | null }) {
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden
-            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 crimson:text-crimson-text-muted"
+            className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500 themed:text-theme-text-muted"
           >
             <path d="m5.5 8 4.5 4.5L14.5 8" />
           </svg>
@@ -415,7 +415,7 @@ export default function EditorToolbar({ editor }: { editor: Editor | null }) {
         ))}
         <div
           aria-hidden
-          className="mx-1 h-5 w-px shrink-0 bg-zinc-200 dark:bg-zinc-700/80 crimson:bg-crimson-border"
+          className="mx-1 h-5 w-px shrink-0 bg-zinc-200 dark:bg-zinc-700/80 themed:bg-theme-border"
         />
         {alignment.map((btn) => (
           <ToolButton key={btn.key} btn={btn} />

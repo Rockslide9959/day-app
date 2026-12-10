@@ -236,6 +236,11 @@ model NotebookEntry {
   journalDate   String?
   tags          String  @default("")
   pinned        Boolean @default(false)
+  // Private notes (see lib/noteLock.ts): scrypt hash of this note's own
+  // password, null when public. lockFails/lockedUntil throttle guessing.
+  lockHash      String?
+  lockFails     Int       @default(0)
+  lockedUntil   DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

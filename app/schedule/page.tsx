@@ -191,25 +191,25 @@ export default function SchedulePage() {
               <li
                 key={item.occurrenceId}
                 style={stagger(i)}
-                className="item-in lift relative flex items-stretch gap-3 overflow-hidden rounded-2xl bg-white py-3 pl-4 pr-4 shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10 crimson:bg-crimson-surface crimson:ring-crimson-border"
+                className="item-in lift relative flex items-stretch gap-3 overflow-hidden rounded-2xl bg-white py-3 pl-4 pr-4 shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10 themed:bg-theme-surface themed:ring-theme-border"
               >
                 <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1" style={{ backgroundColor: color }} />
                 <div className="flex w-16 shrink-0 flex-col justify-center text-right">
-                  <span className="text-xs font-semibold tabular-nums text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">
+                  <span className="text-xs font-semibold tabular-nums text-zinc-900 dark:text-zinc-50 themed:text-theme-text">
                     {item.allDay ? "All day" : formatTime12h(item.startTime)}
                   </span>
                   {!item.allDay && !isTask && (
-                    <span className="text-[10px] tabular-nums text-zinc-400 crimson:text-crimson-text-muted">{formatTime12h(item.endTime)}</span>
+                    <span className="text-[10px] tabular-nums text-zinc-400 themed:text-theme-text-muted">{formatTime12h(item.endTime)}</span>
                   )}
                 </div>
-                <span aria-hidden="true" className="w-px shrink-0 bg-zinc-100 dark:bg-zinc-800 crimson:bg-crimson-border" />
+                <span aria-hidden="true" className="w-px shrink-0 bg-zinc-100 dark:bg-zinc-800 themed:bg-theme-border" />
                 {isTask ? (
                   <input
                     type="checkbox"
                     checked={item.completed}
                     onChange={() => handleToggleComplete(item)}
                     aria-label={item.completed ? `Reopen task: ${item.title}` : `Mark task complete: ${item.title}`}
-                    className="mt-0.5 h-4 w-4 shrink-0 self-center rounded border-zinc-300 dark:border-zinc-600 crimson:border-crimson-border"
+                    className="mt-0.5 h-4 w-4 shrink-0 self-center rounded border-zinc-300 dark:border-zinc-600 themed:border-theme-border"
                   />
                 ) : null}
                 <button
@@ -218,14 +218,14 @@ export default function SchedulePage() {
                 >
                   <p
                     className={`truncate text-sm font-medium ${
-                      item.completed ? "text-zinc-400 line-through crimson:text-crimson-text-muted" : "text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text"
+                      item.completed ? "text-zinc-400 line-through themed:text-theme-text-muted" : "text-zinc-900 dark:text-zinc-50 themed:text-theme-text"
                     }`}
                   >
                     {item.title}
                   </p>
-                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-500 crimson:text-crimson-text-secondary">
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-500 themed:text-theme-text-secondary">
                     {isTask && (
-                      <span className="rounded-full bg-zinc-100 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide dark:bg-zinc-800 crimson:bg-crimson-raised">
+                      <span className="rounded-full bg-zinc-100 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide dark:bg-zinc-800 themed:bg-theme-raised">
                         Task
                       </span>
                     )}
@@ -234,7 +234,7 @@ export default function SchedulePage() {
                       {isTask && item.category ? ` · ${item.category}` : ""}
                     </span>
                   </p>
-                  {item.notes && <p className="mt-0.5 truncate text-xs text-zinc-400 crimson:text-crimson-text-muted">{item.notes}</p>}
+                  {item.notes && <p className="mt-0.5 truncate text-xs text-zinc-400 themed:text-theme-text-muted">{item.notes}</p>}
                 </button>
               </li>
             );
@@ -257,21 +257,21 @@ export default function SchedulePage() {
               <li
                 key={item.occurrenceId}
                 style={stagger(i)}
-                className="item-in flex items-start gap-3 rounded-2xl bg-white/60 px-4 py-3 shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900/60 dark:ring-white/5 crimson:bg-crimson-surface/60 crimson:ring-crimson-border"
+                className="item-in flex items-start gap-3 rounded-2xl bg-white/60 px-4 py-3 shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900/60 dark:ring-white/5 themed:bg-theme-surface/60 themed:ring-theme-border"
               >
                 <input
                   type="checkbox"
                   checked
                   onChange={() => handleToggleComplete(item)}
                   aria-label={`Reopen task: ${item.title}`}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 dark:border-zinc-600 crimson:border-crimson-border"
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 dark:border-zinc-600 themed:border-theme-border"
                 />
                 <button
                   onClick={() => setModalState({ mode: "view", event: item })}
                   className="min-w-0 flex-1 text-left"
                 >
-                  <p className="text-sm text-zinc-400 line-through crimson:text-crimson-text-muted">{item.title}</p>
-                  <p className="text-xs text-zinc-500 crimson:text-crimson-text-secondary">
+                  <p className="text-sm text-zinc-400 line-through themed:text-theme-text-muted">{item.title}</p>
+                  <p className="text-xs text-zinc-500 themed:text-theme-text-secondary">
                     {item.allDay ? "Due today" : `Due ${formatTime12h(item.startTime)}`}
                     {item.category ? ` · ${item.category}` : ""}
                   </p>

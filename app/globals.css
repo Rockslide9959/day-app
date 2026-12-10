@@ -9,13 +9,10 @@
    setting existed). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* "Crimson Night" — a 4th selectable appearance (see lib/theme.ts,
-   components/ThemeProvider.tsx, app/settings/page.tsx) alongside Light/Dark/
-   System, not a replacement. Applied as its own `.crimson` class (stacked
-   alongside `.dark`, since it's visually a dark theme — see
-   applyResolvedTheme in lib/theme.ts) so `dark:` and `crimson:` utilities can
-   coexist on the same element. */
-@custom-variant crimson (&:where(.crimson, .crimson *));
+/* Applies whenever the user has picked a colour or a pure black background
+   (see lib/theme.ts). It layers on top of both light and `dark:` styles, so
+   `themed:` utilities must only use the mode-aware theme-* colours below. */
+@custom-variant themed (&:where(.themed, .themed *));
 
 :root {
   --background: #ffffff;
@@ -29,19 +26,19 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* Crimson Night brand-kit palette (design/day-red-brand-kit.png), registered
-   as named tokens rather than one-off arbitrary values so `crimson:` utility
-   classes stay readable and consistent across the app. */
-@theme {
-  --color-crimson-obsidian: #070708;
-  --color-crimson-surface: #121214;
-  --color-crimson-raised: #1b1b1f;
-  --color-crimson-border: #303036;
-  --color-crimson-accent: #d81f35;
-  --color-crimson-highlight: #ff4057;
-  --color-crimson-text: #f7f7f8;
-  --color-crimson-text-secondary: #a7a7af;
-  --color-crimson-text-muted: #777780;
+@theme inline {
+  --color-theme-page: var(--t-page);
+  --color-theme-surface: var(--t-surface);
+  --color-theme-raised: var(--t-raised);
+  --color-theme-border: var(--t-border);
+  --color-theme-accent: var(--t-accent);
+  --color-theme-on-accent: var(--t-on-accent);
+  --color-theme-highlight: var(--t-highlight);
+  --color-theme-solid: var(--t-solid);
+  --color-theme-solid-deep: var(--t-solid-deep);
+  --color-theme-text: var(--t-text);
+  --color-theme-text-secondary: var(--t-text-secondary);
+  --color-theme-text-muted: var(--t-text-muted);
 }
 
 :root.dark {
@@ -49,9 +46,98 @@
   --foreground: #ededed;
 }
 
-:root.crimson {
-  --background: var(--color-crimson-obsidian);
-  --foreground: var(--color-crimson-text);
+/* Selectable colours (keys match ACCENTS in lib/theme.ts). Not tied to :root
+   so the swatches in Settings can each show their own.
+     base       light-mode buttons and text, white text on top
+     bright     dark-mode buttons, with on-bright text on top
+     soft       dark-mode text and highlights */
+[data-accent="mono"] { --accent-base: #3f3f46; --accent-bright: #fafafa; --accent-on-bright: #18181b; --accent-soft: #fafafa; }
+[data-accent="red"] { --accent-base: #b91c2e; --accent-bright: #d81f35; --accent-on-bright: #ffffff; --accent-soft: #ff4d62; }
+[data-accent="orange"] { --accent-base: #c2410c; --accent-bright: #f97316; --accent-on-bright: #1c0a00; --accent-soft: #fb923c; }
+[data-accent="gold"] { --accent-base: #976006; --accent-bright: #eab308; --accent-on-bright: #1f1600; --accent-soft: #facc15; }
+[data-accent="lime"] { --accent-base: #4d7c0f; --accent-bright: #84cc16; --accent-on-bright: #111a02; --accent-soft: #a3e635; }
+[data-accent="green"] { --accent-base: #15803d; --accent-bright: #22c55e; --accent-on-bright: #03170b; --accent-soft: #4ade80; }
+[data-accent="teal"] { --accent-base: #0f766e; --accent-bright: #14b8a6; --accent-on-bright: #021a17; --accent-soft: #2dd4bf; }
+[data-accent="cyan"] { --accent-base: #0e7490; --accent-bright: #22d3ee; --accent-on-bright: #04191f; --accent-soft: #67e8f9; }
+[data-accent="blue"] { --accent-base: #1d4ed8; --accent-bright: #2563eb; --accent-on-bright: #ffffff; --accent-soft: #60a5fa; }
+[data-accent="indigo"] { --accent-base: #4338ca; --accent-bright: #4f46e5; --accent-on-bright: #ffffff; --accent-soft: #8b93fa; }
+[data-accent="purple"] { --accent-base: #7e22ce; --accent-bright: #9333ea; --accent-on-bright: #ffffff; --accent-soft: #c084fc; }
+[data-accent="pink"] { --accent-base: #be185d; --accent-bright: #d42472; --accent-on-bright: #ffffff; --accent-soft: #f472b6; }
+[data-accent] {
+  --accent-swatch: var(--accent-bright);
+  --accent-on-swatch: var(--accent-on-bright);
+}
+[data-accent="mono"] {
+  --accent-swatch: #71717a;
+  --accent-on-swatch: #ffffff;
+}
+
+:root.themed {
+  --background: var(--t-page);
+  --foreground: var(--t-text);
+  --t-page: #fafafa;
+  --t-surface: #ffffff;
+  --t-raised: #f4f4f5;
+  --t-border: #e4e4e7;
+  --t-accent: var(--accent-base);
+  --t-on-accent: #ffffff;
+  --t-highlight: var(--accent-base);
+  /* Gradient pair that's always dark enough for white text. */
+  --t-solid: var(--accent-base);
+  --t-solid-deep: color-mix(in oklab, var(--accent-base) 68%, black);
+  --t-text: #18181b;
+  --t-text-secondary: #5b5b64;
+  --t-text-muted: #71717a;
+}
+:root.themed[data-background="tinted"] {
+  --t-page: color-mix(in oklab, var(--accent-bright) 9%, white);
+  --t-raised: color-mix(in oklab, var(--accent-bright) 13%, white);
+  --t-border: color-mix(in oklab, var(--accent-bright) 26%, white);
+  --t-text-muted: #66666f;
+}
+:root.themed.dark {
+  --t-page: #000000;
+  --t-surface: #18181b;
+  --t-raised: #27272a;
+  --t-border: #36363b;
+  --t-accent: var(--accent-bright);
+  --t-on-accent: var(--accent-on-bright);
+  --t-highlight: var(--accent-soft);
+  --t-text: #f7f7f8;
+  --t-text-secondary: #a7a7af;
+  --t-text-muted: #85858f;
+}
+:root.themed.dark[data-background="tinted"] {
+  --t-page: color-mix(in oklab, var(--accent-base) 17%, #050506);
+  --t-surface: color-mix(in oklab, var(--accent-base) 24%, #101013);
+  --t-raised: color-mix(in oklab, var(--accent-base) 32%, #1a1a1e);
+  --t-border: color-mix(in oklab, var(--accent-base) 42%, #2a2a30);
+  --t-text-secondary: #bcbcc4;
+  --t-text-muted: #9c9ca6;
+}
+:root.themed.dark[data-background="black"] {
+  --t-surface: #101012;
+  --t-raised: #1b1b1f;
+  --t-border: #303036;
+}
+
+/* Theme cards in Settings: a miniature of a look that isn't active. */
+.theme-preview {
+  --preview-accent: var(--accent-base);
+  background: #ffffff;
+  color: #18181b;
+  box-shadow: inset 0 0 0 1px rgb(113 113 122 / 0.35);
+}
+.theme-preview[data-background="tinted"] {
+  background: color-mix(in oklab, var(--accent-bright) 16%, white);
+}
+.theme-preview[data-preview="dark"] {
+  --preview-accent: var(--accent-bright);
+  background: #000000;
+  color: #f7f7f8;
+}
+.theme-preview[data-preview="dark"][data-background="tinted"] {
+  background: color-mix(in oklab, var(--accent-base) 28%, #101013);
 }
 
 body {
@@ -76,8 +162,8 @@ body {
   color: #fafafa;
 }
 
-.crimson .notebook-editor-content {
-  color: var(--color-crimson-text);
+.themed .notebook-editor-content {
+  color: var(--t-text);
 }
 
 .notebook-editor-content p {
@@ -149,9 +235,9 @@ body {
   color: #d4d4d8;
 }
 
-.crimson .notebook-editor-content blockquote {
-  border-left-color: var(--color-crimson-border);
-  color: var(--color-crimson-text-secondary);
+.themed .notebook-editor-content blockquote {
+  border-left-color: var(--t-border);
+  color: var(--t-text-secondary);
 }
 
 .notebook-editor-content a {
@@ -164,8 +250,8 @@ body {
   color: #60a5fa;
 }
 
-.crimson .notebook-editor-content a {
-  color: var(--color-crimson-highlight);
+.themed .notebook-editor-content a {
+  color: var(--t-highlight);
 }
 
 /* Tiptap's Placeholder extension (see useNotebookEditor.ts) decorates the
@@ -179,8 +265,8 @@ body {
   color: #a1a1aa;
 }
 
-.crimson .notebook-editor-content p.is-editor-empty:first-child::before {
-  color: var(--color-crimson-text-secondary);
+.themed .notebook-editor-content p.is-editor-empty:first-child::before {
+  color: var(--t-text-secondary);
 }
 
 /* Directional page transitions for tab navigation, triggered by swiping or

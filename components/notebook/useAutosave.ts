@@ -79,5 +79,7 @@ export function useAutosave<T>({
   const flush = useCallback(() => controller.flush(), [controller]);
   const retry = useCallback(() => controller.retry(), [controller]);
 
-  return { status, flush, retry };
+  const hasUnsavedChanges = useCallback(() => controller.hasUnsavedChanges(), [controller]);
+
+  return { status, flush, retry, hasUnsavedChanges };
 }

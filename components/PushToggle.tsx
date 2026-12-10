@@ -45,21 +45,21 @@ export default function PushToggle() {
   if (!supported) return null;
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 shadow-sm dark:bg-zinc-900 crimson:bg-crimson-surface">
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3 shadow-sm dark:bg-zinc-900 themed:bg-theme-surface">
       <div>
-        <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">Push notifications</p>
-        <p className="text-xs text-zinc-500 crimson:text-crimson-text-secondary">
+        <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50 themed:text-theme-text">Push notifications</p>
+        <p className="text-xs text-zinc-500 themed:text-theme-text-secondary">
           {enabled ? "On for this device" : "Off on this device"}
         </p>
-        {error && <p className="mt-1 text-xs text-red-500 crimson:text-crimson-highlight">{error}</p>}
+        {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
       </div>
       <button
         onClick={toggle}
         disabled={busy}
         className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium ${
           enabled
-            ? "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 crimson:bg-crimson-raised crimson:text-crimson-text-secondary"
-            : "bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900 crimson:bg-crimson-accent crimson:text-crimson-text"
+            ? "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 themed:bg-theme-raised themed:text-theme-text-secondary"
+            : "bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900 themed:bg-theme-accent themed:text-theme-on-accent"
         }`}
       >
         {busy ? "…" : enabled ? "Turn off" : "Turn on"}

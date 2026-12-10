@@ -16,7 +16,7 @@ export default function FlameBadge({ streak, className = "" }: { streak: number;
   return (
     <span
       className={`inline-flex items-center gap-0.5 text-xs font-bold tabular-nums ${
-        lit ? "text-orange-600 dark:text-orange-400 crimson:text-orange-400" : "text-zinc-400 crimson:text-crimson-text-muted"
+        lit ? "text-orange-600 dark:text-orange-400" : "text-zinc-400 themed:text-theme-text-muted"
       } ${className}`}
       title={`${streak}-day streak`}
     >

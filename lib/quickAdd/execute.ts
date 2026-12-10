@@ -9,6 +9,9 @@ import { deriveDocPlainText, plainTextToTiptapDoc, validateTiptapDocument } from
 import { describeAction } from "./describe";
 import type { QuickAction, QuickAddContext, QuickAddResult } from "./types";
 
+// Thrown for failures whose message is safe and useful to show the user.
+class QuickAddError extends Error {}
+
 export async function loadQuickAddContext(
   userId: string,
   today: string,
@@ -46,6 +49,10 @@ export async function executeActions(userId: string, actions: QuickAction[], ctx
       const { href, undo } = await executeOne(userId, action, ctx);
       results.push({ ...base, ok: true, href, undo });
     } catch (err) {
+      if (err instanceof QuickAddError) {
+        results.push({ ...base, ok: false, href: null, undo: null, error: err.message });
+        continue;
+      }
       console.error("quick-add: action failed", { kind: action.kind, err });
       results.push({ ...base, ok: false, href: null, undo: null, error: "Couldn't save this one" });
     }
@@ -139,6 +146,7 @@ async function executeOne(
     }
     case "journal": {
       const { entry, created } = await getOrCreateJournalEntry(userId, a.date);
+      if (entry.lockHash) throw new QuickAddError("That journal entry is private. Open it to add to it.");
       const prev = { content: entry.content, contentFormat: entry.contentFormat, richContent: entry.richContent };
       if (entry.contentFormat === "tiptap-json" && entry.richContent) {
         const valid = validateTiptapDocument(entry.richContent);

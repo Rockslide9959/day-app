@@ -83,16 +83,16 @@ const BASE =
 
 const VARIANTS: Record<Variant, string> = {
   digit:
-    "h-16 text-2xl bg-white text-zinc-900 shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-white/10 crimson:bg-crimson-surface crimson:text-crimson-text crimson:ring-crimson-border",
-  fn: "h-16 text-xl bg-zinc-200/80 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 crimson:bg-crimson-raised crimson:text-crimson-text-secondary",
-  op: "h-16 text-3xl bg-violet-500/10 text-violet-600 dark:bg-violet-400/15 dark:text-violet-300 crimson:bg-crimson-accent/15 crimson:text-crimson-highlight",
+    "h-16 text-2xl bg-white text-zinc-900 shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-white/10 themed:bg-theme-surface themed:text-theme-text themed:ring-theme-border",
+  fn: "h-16 text-xl bg-zinc-200/80 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 themed:bg-theme-raised themed:text-theme-text-secondary",
+  op: "h-16 text-3xl bg-violet-500/10 text-violet-600 dark:bg-violet-400/15 dark:text-violet-300 themed:bg-theme-accent/15 themed:text-theme-highlight",
   equals:
-    "h-16 text-3xl bg-linear-to-br from-violet-500 to-fuchsia-500 text-white shadow-md shadow-fuchsia-500/30 crimson:from-crimson-accent crimson:to-crimson-highlight crimson:shadow-crimson-accent/40",
-  mem: "h-10 text-sm font-semibold text-zinc-500 hover:bg-zinc-900/5 dark:text-zinc-400 dark:hover:bg-white/5 crimson:text-crimson-text-muted crimson:hover:bg-crimson-raised",
+    "h-16 text-3xl bg-linear-to-br from-violet-500 to-fuchsia-500 text-white shadow-md shadow-fuchsia-500/30 themed:from-theme-solid themed:to-theme-solid-deep themed:shadow-theme-accent/40",
+  mem: "h-10 text-sm font-semibold text-zinc-500 hover:bg-zinc-900/5 dark:text-zinc-400 dark:hover:bg-white/5 themed:text-theme-text-muted themed:hover:bg-theme-raised",
 };
 
 const ACTIVE_OP =
-  "!bg-violet-500 !text-white dark:!bg-violet-400 dark:!text-zinc-950 crimson:!bg-crimson-accent crimson:!text-crimson-text";
+  "!bg-violet-500 !text-white dark:!bg-violet-400 dark:!text-zinc-950 themed:!bg-theme-accent themed:!text-theme-on-accent";
 
 function press(dispatch: Dispatch<CalcAction>, action: CalcAction) {
   dispatch(action);
@@ -198,21 +198,21 @@ function Display({ state }: { state: CalcState }) {
   const size = len <= 9 ? "text-6xl" : len <= 13 ? "text-5xl" : len <= 18 ? "text-4xl" : len <= 26 ? "text-3xl" : "text-2xl";
 
   return (
-    <div className="relative mb-4 flex min-h-[9.5rem] flex-col justify-end rounded-3xl bg-white px-5 pb-4 pt-8 text-right shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10 crimson:bg-crimson-surface crimson:ring-crimson-border">
+    <div className="relative mb-4 flex min-h-[9.5rem] flex-col justify-end rounded-3xl bg-white px-5 pb-4 pt-8 text-right shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10 themed:bg-theme-surface themed:ring-theme-border">
       {memory !== 0 && (
         <span
           title={`Memory: ${formatNumber(memory)}`}
-          className="absolute left-4 top-3 rounded-full bg-violet-500/10 px-2 py-0.5 text-xs font-semibold text-violet-600 dark:text-violet-300 crimson:bg-crimson-accent/15 crimson:text-crimson-highlight"
+          className="absolute left-4 top-3 rounded-full bg-violet-500/10 px-2 py-0.5 text-xs font-semibold text-violet-600 dark:text-violet-300 themed:bg-theme-accent/15 themed:text-theme-highlight"
         >
           M {formatNumber(memory)}
         </span>
       )}
-      <div className="min-h-6 truncate text-base text-zinc-400 tabular-nums crimson:text-crimson-text-muted" aria-live="polite">
+      <div className="min-h-6 truncate text-base text-zinc-400 tabular-nums themed:text-theme-text-muted" aria-live="polite">
         {sub}
       </div>
       <div
         className={`${size} mt-1 break-all font-semibold leading-tight tracking-tight tabular-nums ${
-          error ? "text-rose-500" : "text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text"
+          error ? "text-rose-500" : "text-zinc-900 dark:text-zinc-50 themed:text-theme-text"
         }`}
         role="status"
         aria-label={`Display ${main}`}
@@ -261,7 +261,7 @@ export default function Calculator() {
     <div ref={rootRef} className="mx-auto w-full max-w-sm">
       <Display state={state} />
       <KeyPad dispatch={dispatch} clearLabel={clearLabel} activeOp={activeOp} hasMemory={state.memory !== 0} />
-      <p className="mt-4 hidden text-center text-xs text-zinc-400 sm:block crimson:text-crimson-text-muted">
+      <p className="mt-4 hidden text-center text-xs text-zinc-400 sm:block themed:text-theme-text-muted">
         Type to calculate · Enter = · Esc clears · Backspace deletes
       </p>
     </div>

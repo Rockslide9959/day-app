@@ -1,126 +1,151 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  ACCENTS,
+  APPEARANCE_STORAGE_KEY,
+  BACKGROUNDS,
+  DEFAULT_APPEARANCE,
+  LEGACY_THEME_STORAGE_KEY,
+  MODES,
+  PRESETS,
   THEME_BOOTSTRAP_SCRIPT,
-  THEME_COLOR,
-  THEME_STORAGE_KEY,
-  isThemePreference,
-  readStoredThemePreference,
-  resolveTheme,
-  writeStoredThemePreference,
+  applyAppearance,
+  isThemed,
+  parseAppearance,
+  readStoredAppearance,
+  resolveMode,
+  writeStoredAppearance,
 } from "@/lib/theme";
 
-// Vitest's default environment here is Node (see vitest.config.ts), which
-// has no `localStorage` global. Stubbing a minimal in-memory implementation
-// exercises the real read/write/round-trip logic without pulling in jsdom.
-function stubLocalStorage() {
-  const store = new Map<string, string>();
-  const impl: Pick<Storage, "getItem" | "setItem" | "removeItem"> = {
-    getItem: (key) => (store.has(key) ? store.get(key)! : null),
-    setItem: (key, value) => {
-      store.set(key, value);
-    },
-    removeItem: (key) => {
-      store.delete(key);
-    },
-  };
-  // @ts-expect-error test-only global stub — no full Storage interface needed
-  globalThis.localStorage = impl;
-  return store;
+afterEach(() => vi.unstubAllGlobals());
+
+function stubStorage(initial: Record<string, string> = {}) {
+  const store = new Map(Object.entries(initial));
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+  });
 }
 
-describe("isThemePreference", () => {
-  it("accepts the four supported values", () => {
-    expect(isThemePreference("light")).toBe(true);
-    expect(isThemePreference("dark")).toBe(true);
-    expect(isThemePreference("system")).toBe(true);
-    expect(isThemePreference("crimson")).toBe(true);
+describe("stored appearance", () => {
+  it("defaults to the original look", () => {
+    stubStorage();
+    expect(readStoredAppearance()).toEqual(DEFAULT_APPEARANCE);
   });
 
-  it("rejects anything else, including null/undefined/other types", () => {
-    expect(isThemePreference("blue")).toBe(false);
-    expect(isThemePreference("")).toBe(false);
-    expect(isThemePreference(null)).toBe(false);
-    expect(isThemePreference(undefined)).toBe(false);
-    expect(isThemePreference(1)).toBe(false);
-  });
-});
-
-describe("resolveTheme", () => {
-  it("light stays light even when the OS prefers dark", () => {
-    expect(resolveTheme("light", true)).toBe("light");
+  it("round-trips every preset", () => {
+    stubStorage();
+    for (const { appearance } of PRESETS) {
+      writeStoredAppearance(appearance);
+      expect(readStoredAppearance()).toEqual(appearance);
+    }
   });
 
-  it("dark stays dark even when the OS prefers light", () => {
-    expect(resolveTheme("dark", false)).toBe("dark");
+  it("carries over the old theme setting, with Crimson becoming Crimson Night", () => {
+    expect(parseAppearance(null, "dark")).toEqual({ ...DEFAULT_APPEARANCE, mode: "dark" });
+    expect(parseAppearance(null, "crimson")).toEqual({ mode: "dark", accent: "red", background: "black" });
+    expect(parseAppearance('{"mode":"light"}', "crimson").mode).toBe("light");
   });
 
-  it("system follows whatever the OS currently reports", () => {
-    expect(resolveTheme("system", true)).toBe("dark");
-    expect(resolveTheme("system", false)).toBe("light");
+  it("falls back field by field on bad values", () => {
+    expect(parseAppearance("not json", null)).toEqual(DEFAULT_APPEARANCE);
+    expect(parseAppearance('{"mode":"dark","accent":"beige"}', null)).toEqual({ ...DEFAULT_APPEARANCE, mode: "dark" });
   });
 
-  it("crimson stays crimson regardless of OS preference — it's never OS-driven", () => {
-    expect(resolveTheme("crimson", true)).toBe("crimson");
-    expect(resolveTheme("crimson", false)).toBe("crimson");
-  });
-});
-
-describe("readStoredThemePreference / writeStoredThemePreference", () => {
-  beforeEach(() => {
-    stubLocalStorage();
-  });
-
-  afterEach(() => {
-    // @ts-expect-error test-only cleanup
-    delete globalThis.localStorage;
-  });
-
-  it("defaults a new user (nothing stored) to system", () => {
-    expect(readStoredThemePreference()).toBe("system");
-  });
-
-  it("falls back to system when the stored value isn't a valid preference", () => {
-    localStorage.setItem(THEME_STORAGE_KEY, "blue");
-    expect(readStoredThemePreference()).toBe("system");
-  });
-
-  it("survives a round trip — the value written is the value read back", () => {
-    writeStoredThemePreference("dark");
-    expect(readStoredThemePreference()).toBe("dark");
-
-    writeStoredThemePreference("light");
-    expect(readStoredThemePreference()).toBe("light");
-
-    writeStoredThemePreference("crimson");
-    expect(readStoredThemePreference()).toBe("crimson");
-  });
-
-  it("falls back to system when localStorage throws (e.g. blocked/quota)", () => {
-    // @ts-expect-error test-only stub
-    globalThis.localStorage = {
-      getItem: () => {
-        throw new Error("blocked");
-      },
-      setItem: () => {
-        throw new Error("blocked");
-      },
+  it("survives blocked storage", () => {
+    const blocked = () => {
+      throw new Error("blocked");
     };
-    expect(readStoredThemePreference()).toBe("system");
-    expect(() => writeStoredThemePreference("dark")).not.toThrow();
+    vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked });
+    expect(readStoredAppearance()).toEqual(DEFAULT_APPEARANCE);
+    expect(() => writeStoredAppearance(DEFAULT_APPEARANCE)).not.toThrow();
   });
 });
 
-// THEME_BOOTSTRAP_SCRIPT is a hand-written string kept manually in sync with
-// THEME_COLOR/resolveTheme (see the comment above its definition in
-// lib/theme.ts) — a compiler can't catch a copy-paste mistake there. This
-// doesn't prove the script's *logic* matches, but it does catch the most
-// likely slip: updating one copy of a theme color/name and forgetting the
-// other.
-describe("THEME_BOOTSTRAP_SCRIPT stays in sync with THEME_COLOR", () => {
-  it("embeds every resolved theme's color and the crimson preference name", () => {
-    expect(THEME_BOOTSTRAP_SCRIPT).toContain(THEME_COLOR.light);
-    expect(THEME_BOOTSTRAP_SCRIPT).toContain(THEME_COLOR.dark);
-    expect(THEME_BOOTSTRAP_SCRIPT).toContain(THEME_COLOR.crimson);
-    expect(THEME_BOOTSTRAP_SCRIPT).toContain("crimson");
+describe("resolveMode", () => {
+  it("only follows the device when set to system", () => {
+    expect(resolveMode("light", true)).toBe("light");
+    expect(resolveMode("dark", false)).toBe("dark");
+    expect(resolveMode("system", true)).toBe("dark");
+    expect(resolveMode("system", false)).toBe("light");
+  });
+});
+
+describe("isThemed", () => {
+  it("leaves plain mono as the base design", () => {
+    expect(isThemed(DEFAULT_APPEARANCE, "dark")).toBe(false);
+    expect(isThemed({ ...DEFAULT_APPEARANCE, background: "black" }, "light")).toBe(false);
+    expect(isThemed({ ...DEFAULT_APPEARANCE, background: "black" }, "dark")).toBe(true);
+    expect(isThemed({ ...DEFAULT_APPEARANCE, accent: "blue" }, "light")).toBe(true);
+  });
+});
+
+// The pre-paint script can't import lib/theme's functions, so run both
+// against a fake <html> and check they agree.
+describe("THEME_BOOTSTRAP_SCRIPT", () => {
+  function fakePage(systemDark: boolean) {
+    const classes = new Set<string>();
+    const dataset: Record<string, string> = {};
+    const style = { colorScheme: "" };
+    const meta = { content: "", setAttribute: (_: string, v: string) => void (meta.content = v) };
+    const root = {
+      classList: { toggle: (c: string, on: boolean) => void (on ? classes.add(c) : classes.delete(c)) },
+      dataset,
+      style,
+      setAttribute: (k: string, v: string) => void (dataset[k.replace("data-", "")] = v),
+    };
+    vi.stubGlobal("document", { documentElement: root, querySelector: () => meta });
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: systemDark }) });
+    return () => ({ classes: [...classes].sort(), dataset, style, content: meta.content });
+  }
+
+  const stored: Record<string, string>[] = [
+    {},
+    { [APPEARANCE_STORAGE_KEY]: "not json" },
+    { [APPEARANCE_STORAGE_KEY]: "null" },
+    ...["light", "dark", "system", "crimson", "junk"].map((v) => ({ [LEGACY_THEME_STORAGE_KEY]: v })),
+    ...MODES.flatMap((mode) =>
+      ["mono", "blue", "beige"].flatMap((accent) =>
+        BACKGROUNDS.map((background) => ({ [APPEARANCE_STORAGE_KEY]: JSON.stringify({ mode, accent, background }) }))
+      )
+    ),
+  ];
+
+  it.each(stored)("matches applyAppearance for %o", (values) => {
+    for (const systemDark of [true, false]) {
+      stubStorage(values);
+      const bootstrapped = fakePage(systemDark);
+      new Function(THEME_BOOTSTRAP_SCRIPT)();
+      const applied = fakePage(systemDark);
+      const appearance = readStoredAppearance();
+      applyAppearance(appearance, resolveMode(appearance.mode, systemDark));
+      expect(bootstrapped()).toEqual(applied());
+    }
+  });
+});
+
+// WCAG contrast of the palette in app/globals.css.
+describe("accent palette", () => {
+  const css = readFileSync("app/globals.css", "utf8");
+
+  function luminance(hex: string): number {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function contrast(a: string, b: string): number {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  it.each(ACCENTS.map((a) => a.key))("%s is readable on buttons and as text", (key) => {
+    const block = css.match(new RegExp(`\\[data-accent="${key}"\\]\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+    const value = (name: string) => block.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, "i"))?.[1] ?? "";
+    const [base, bright, onBright, soft] = ["accent-base", "accent-bright", "accent-on-bright", "accent-soft"].map(value);
+    expect(contrast(base, "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(bright, onBright)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(soft, "#18181b")).toBeGreaterThanOrEqual(4.5);
   });
 });

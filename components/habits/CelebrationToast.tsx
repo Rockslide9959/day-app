@@ -23,7 +23,7 @@ export default function CelebrationToast({
       key={celebration.id}
       role="status"
       onClick={onDone}
-      className="toast-in fixed bottom-24 left-1/2 z-50 flex w-[min(22rem,calc(100vw-2rem))] items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-3 text-white shadow-2xl ring-1 ring-white/10 dark:bg-zinc-100 dark:text-zinc-900 crimson:bg-crimson-raised crimson:text-crimson-text crimson:ring-crimson-accent/60"
+      className="toast-in fixed bottom-24 left-1/2 z-50 flex w-[min(22rem,calc(100vw-2rem))] items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-3 text-white shadow-2xl ring-1 ring-white/10 dark:bg-zinc-100 dark:text-zinc-900 themed:bg-theme-raised themed:text-theme-text themed:ring-theme-accent/60"
     >
       <span className="habit-pop text-3xl leading-none">{celebration.emoji}</span>
       <span className="min-w-0">

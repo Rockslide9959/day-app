@@ -112,16 +112,16 @@ export default function TodosPage() {
         <div className={`${CARD} mb-4 px-5 py-4`}>
           <div className="mb-2 flex items-baseline justify-between">
             <span className={SECTION_LABEL}>Progress</span>
-            <span className="text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">
+            <span className="text-sm font-bold tabular-nums text-zinc-900 dark:text-zinc-50 themed:text-theme-text">
               {Math.round(ratio * 100)}%
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800 crimson:bg-crimson-raised">
+          <div className="h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800 themed:bg-theme-raised">
             <div
               className={`h-full rounded-full transition-[width] duration-700 ease-[cubic-bezier(0.21,0.9,0.32,1)] ${
                 allDone
                   ? "bg-linear-to-r from-emerald-400 to-teal-500"
-                  : "bg-linear-to-r from-violet-500 to-fuchsia-500 crimson:from-crimson-accent crimson:to-crimson-highlight"
+                  : "bg-linear-to-r from-violet-500 to-fuchsia-500 themed:from-theme-solid themed:to-theme-solid-deep"
               }`}
               style={{ width: `${ratio * 100}%` }}
             />
@@ -129,13 +129,13 @@ export default function TodosPage() {
         </div>
       )}
 
-      <form onSubmit={addTodo} className={`${CARD} mb-6 flex items-center gap-2 py-1.5 pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-zinc-900/15 dark:focus-within:ring-white/25 crimson:focus-within:ring-crimson-accent/60`}>
-        <span className="text-lg text-zinc-300 crimson:text-crimson-text-muted">＋</span>
+      <form onSubmit={addTodo} className={`${CARD} mb-6 flex items-center gap-2 py-1.5 pl-4 pr-1.5 focus-within:ring-2 focus-within:ring-zinc-900/15 dark:focus-within:ring-white/25 themed:focus-within:ring-theme-accent/60`}>
+        <span className="text-lg text-zinc-300 themed:text-theme-text-muted">＋</span>
         <input
           value={newTodo}
           onChange={(e) => setNewTodo(e.target.value)}
           placeholder="Add a to-do…"
-          className="min-w-0 flex-1 bg-transparent py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-50 crimson:text-crimson-text crimson:placeholder:text-crimson-text-muted"
+          className="min-w-0 flex-1 bg-transparent py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 dark:text-zinc-50 themed:text-theme-text themed:placeholder:text-theme-text-muted"
         />
         <button
           type="submit"
@@ -158,10 +158,10 @@ export default function TodosPage() {
               style={stagger(i)}
               className={`item-in relative overflow-hidden rounded-2xl px-4 py-3 shadow-sm ring-1 transition-colors before:absolute before:inset-y-0 before:left-0 before:w-1 ${
                 t.completed
-                  ? "bg-white/60 ring-zinc-900/5 before:bg-emerald-400 dark:bg-zinc-900/60 dark:ring-white/5 crimson:bg-crimson-surface/60 crimson:ring-crimson-border crimson:before:bg-emerald-500"
+                  ? "bg-white/60 ring-zinc-900/5 before:bg-emerald-400 dark:bg-zinc-900/60 dark:ring-white/5 themed:bg-theme-surface/60 themed:ring-theme-border themed:before:bg-emerald-400"
                   : t.rolledOver
-                    ? "bg-amber-50 ring-amber-200/60 before:bg-amber-400 dark:bg-amber-950/40 dark:ring-amber-900/40 crimson:bg-crimson-surface crimson:ring-crimson-border crimson:before:bg-amber-500"
-                    : "bg-white ring-zinc-900/5 before:bg-violet-400 dark:bg-zinc-900 dark:ring-white/10 crimson:bg-crimson-surface crimson:ring-crimson-border crimson:before:bg-crimson-accent"
+                    ? "bg-amber-50 ring-amber-200/60 before:bg-amber-400 dark:bg-amber-950/40 dark:ring-amber-900/40 themed:bg-theme-surface themed:ring-theme-border themed:before:bg-amber-400"
+                    : "bg-white ring-zinc-900/5 before:bg-violet-400 dark:bg-zinc-900 dark:ring-white/10 themed:bg-theme-surface themed:ring-theme-border themed:before:bg-theme-accent"
               }`}
             >
               <div className="flex items-center gap-3">
@@ -170,8 +170,8 @@ export default function TodosPage() {
                   aria-label={t.completed ? `Mark not done: ${t.title}` : `Mark done: ${t.title}`}
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold active:scale-90 ${
                     t.completed
-                      ? "border-emerald-500 bg-emerald-500 text-white crimson:border-crimson-accent crimson:bg-crimson-accent crimson:text-crimson-text"
-                      : "border-zinc-300 hover:border-zinc-500 dark:border-zinc-600 dark:hover:border-zinc-400 crimson:border-crimson-border crimson:hover:border-crimson-accent"
+                      ? "border-emerald-500 bg-emerald-500 text-white"
+                      : "border-zinc-300 hover:border-zinc-500 dark:border-zinc-600 dark:hover:border-zinc-400 themed:border-theme-border themed:hover:border-theme-accent"
                   }`}
                 >
                   {t.completed && <span className="check-pop">✓</span>}
@@ -192,17 +192,17 @@ export default function TodosPage() {
                     }}
                     onFocus={(e) => e.target.select()}
                     aria-label={`Edit ${t.title}`}
-                    className="min-w-0 flex-1 rounded-lg bg-zinc-100 px-2 py-1 text-sm text-zinc-900 outline-none ring-2 ring-zinc-900/15 dark:bg-zinc-800 dark:text-zinc-50 dark:ring-white/25 crimson:bg-crimson-raised crimson:text-crimson-text crimson:ring-crimson-accent/60"
+                    className="min-w-0 flex-1 rounded-lg bg-zinc-100 px-2 py-1 text-sm text-zinc-900 outline-none ring-2 ring-zinc-900/15 dark:bg-zinc-800 dark:text-zinc-50 dark:ring-white/25 themed:bg-theme-raised themed:text-theme-text themed:ring-theme-accent/60"
                   />
                 ) : (
                   <span
                     onClick={() => toggleTodo(t)}
                     className={`flex-1 cursor-pointer text-sm transition-colors ${
                       t.completed
-                        ? "text-zinc-400 line-through crimson:text-crimson-text-muted"
+                        ? "text-zinc-400 line-through themed:text-theme-text-muted"
                         : t.rolledOver
-                          ? "text-amber-800 dark:text-amber-300 crimson:text-crimson-text"
-                          : "text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text"
+                          ? "text-amber-800 dark:text-amber-300 themed:text-theme-text"
+                          : "text-zinc-900 dark:text-zinc-50 themed:text-theme-text"
                     }`}
                   >
                     {t.title}
@@ -212,13 +212,13 @@ export default function TodosPage() {
                   onClick={() => startEditing(t)}
                   aria-label={`Edit ${t.title}`}
                   title="Edit"
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-xs text-zinc-300 hover:bg-zinc-100 hover:text-zinc-500 dark:hover:bg-zinc-800 crimson:text-crimson-text-muted crimson:hover:bg-crimson-raised crimson:hover:text-crimson-text-secondary"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-xs text-zinc-300 hover:bg-zinc-100 hover:text-zinc-500 dark:hover:bg-zinc-800 themed:text-theme-text-muted themed:hover:bg-theme-raised themed:hover:text-theme-text-secondary"
                 >
                   ✎
                 </button>
                 <button
                   onClick={() => setExpandedId((cur) => (cur === t.id ? null : t.id))}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800 crimson:hover:bg-crimson-raised ${expandedId === t.id ? "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 crimson:bg-crimson-raised crimson:text-crimson-text-secondary" : "text-zinc-300 hover:text-zinc-500 crimson:text-crimson-text-muted crimson:hover:text-crimson-text-secondary"}`}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs hover:bg-zinc-100 dark:hover:bg-zinc-800 themed:hover:bg-theme-raised ${expandedId === t.id ? "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 themed:bg-theme-raised themed:text-theme-text-secondary" : "text-zinc-300 hover:text-zinc-500 themed:text-theme-text-muted themed:hover:text-theme-text-secondary"}`}
                   title="Attachments"
                 >
                   📎
@@ -226,7 +226,7 @@ export default function TodosPage() {
                 <button
                   onClick={() => deleteTodo(t.id)}
                   aria-label={`Delete ${t.title}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-xs text-zinc-300 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/40 crimson:text-crimson-text-secondary crimson:hover:bg-crimson-accent/15 crimson:hover:text-crimson-accent"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-xs text-zinc-300 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950/40 themed:text-theme-text-secondary themed:hover:text-red-500"
                 >
                   ✕
                 </button>

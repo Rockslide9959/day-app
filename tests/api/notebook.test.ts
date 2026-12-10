@@ -49,6 +49,7 @@ function makeEntry(overrides: Partial<Record<string, unknown>> = {}) {
     journalDate: null,
     tags: "",
     pinned: false,
+    lockHash: null,
     createdAt: new Date("2026-08-14T10:00:00.000Z"),
     updatedAt: new Date("2026-08-14T10:00:00.000Z"),
     ...overrides,
@@ -237,7 +238,7 @@ describe("GET /api/notebook (search + filters)", () => {
     await listNotebook(req("http://localhost/api/notebook?q=started", "GET"));
     const where = prismaMock.notebookEntry.findMany.mock.calls[0][0].where;
     expect(where.OR).toEqual(
-      expect.arrayContaining([{ content: { contains: "started", mode: "insensitive" } }])
+      expect.arrayContaining([{ lockHash: null, content: { contains: "started", mode: "insensitive" } }])
     );
   });
 
@@ -277,6 +278,7 @@ describe("GET /api/notebook (search + filters)", () => {
 
 describe("PATCH /api/notebook/[id] (update)", () => {
   it("updates title, content, tags and pinned state", async () => {
+    prismaMock.notebookEntry.findFirst.mockResolvedValue(makeEntry());
     prismaMock.notebookEntry.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.notebookEntry.findUnique.mockResolvedValue(
       makeEntry({ title: "New title", content: "New content", tags: "work,ideas", pinned: true })
@@ -296,12 +298,13 @@ describe("PATCH /api/notebook/[id] (update)", () => {
     expect(res.status).toBe(200);
     expect(body.title).toBe("New title");
     expect(prismaMock.notebookEntry.updateMany).toHaveBeenCalledWith({
-      where: { id: "entry-1", userId: "user-1" },
+      where: { id: "entry-1", userId: "user-1", lockHash: null },
       data: { title: "New title", content: "New content", tags: "work,ideas", pinned: true },
     });
   });
 
   it("never changes journalDate on a plain autosave PATCH that doesn't mention it", async () => {
+    prismaMock.notebookEntry.findFirst.mockResolvedValue(makeEntry());
     prismaMock.notebookEntry.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.notebookEntry.findUnique.mockResolvedValue(makeEntry());
 
@@ -354,6 +357,7 @@ describe("rich-text create/update via the API", () => {
   });
 
   it("PATCH /api/notebook/[id] with richContent stores contentFormat, richContent and derives content", async () => {
+    prismaMock.notebookEntry.findFirst.mockResolvedValue(makeEntry());
     prismaMock.notebookEntry.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.notebookEntry.findUnique.mockResolvedValue(
       makeEntry({ contentFormat: "tiptap-json", content: "hello world", richContent: boldDoc("hello world") })
@@ -374,6 +378,7 @@ describe("rich-text create/update via the API", () => {
   });
 
   it("ignores a client-supplied `content` string when richContent is also present — the derived text wins", async () => {
+    prismaMock.notebookEntry.findFirst.mockResolvedValue(makeEntry());
     prismaMock.notebookEntry.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.notebookEntry.findUnique.mockResolvedValue(makeEntry());
 
@@ -428,6 +433,7 @@ describe("rich-text create/update via the API", () => {
   });
 
   it("a plain content-only PATCH still leaves contentFormat/richContent untouched (no unnecessary conversion)", async () => {
+    prismaMock.notebookEntry.findFirst.mockResolvedValue(makeEntry());
     prismaMock.notebookEntry.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.notebookEntry.findUnique.mockResolvedValue(makeEntry());
 
@@ -458,13 +464,14 @@ describe("rich-text create/update via the API", () => {
 
 describe("DELETE /api/notebook/[id]", () => {
   it("deletes an entry", async () => {
+    prismaMock.notebookEntry.findFirst.mockResolvedValue(makeEntry());
     prismaMock.notebookEntry.deleteMany.mockResolvedValue({ count: 1 });
     const res = await deleteEntry(req("http://localhost/api/notebook/entry-1", "DELETE"), {
       params: Promise.resolve({ id: "entry-1" }),
     });
     expect(res.status).toBe(200);
     expect(prismaMock.notebookEntry.deleteMany).toHaveBeenCalledWith({
-      where: { id: "entry-1", userId: "user-1" },
+      where: { id: "entry-1", userId: "user-1", lockHash: null },
     });
   });
 });

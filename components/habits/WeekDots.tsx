@@ -25,10 +25,10 @@ export default function WeekDots({ week, color, today }: { week: DayCell[]; colo
             extra = "habit-breathe";
             break;
           case "missed":
-            extra = "bg-zinc-200 dark:bg-zinc-700 crimson:bg-crimson-border";
+            extra = "bg-zinc-200 dark:bg-zinc-700 themed:bg-theme-border";
             break;
           default:
-            extra = "bg-zinc-100 dark:bg-zinc-800/70 crimson:bg-crimson-raised";
+            extra = "bg-zinc-100 dark:bg-zinc-800/70 themed:bg-theme-raised";
         }
         return (
           <span key={d.date} className="flex flex-col items-center gap-0.5" title={`${d.date}: ${d.state}`}>
@@ -36,8 +36,8 @@ export default function WeekDots({ week, color, today }: { week: DayCell[]; colo
             <span
               className={`text-[9px] leading-none ${
                 isToday
-                  ? "font-bold text-zinc-700 dark:text-zinc-200 crimson:text-crimson-text"
-                  : "text-zinc-400 crimson:text-crimson-text-muted"
+                  ? "font-bold text-zinc-700 dark:text-zinc-200 themed:text-theme-text"
+                  : "text-zinc-400 themed:text-theme-text-muted"
               }`}
             >
               {LETTERS[i]}

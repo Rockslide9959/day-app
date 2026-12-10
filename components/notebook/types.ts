@@ -9,6 +9,8 @@ export type NotebookEntryPreview = {
   journalDate: string | null;
   tags: string;
   pinned: boolean;
+  // Private note. Its content/tags are blank until it has been unlocked.
+  locked: boolean;
   createdAt: string;
   updatedAt: string;
   preview: string;
@@ -24,6 +26,8 @@ export type NotebookEntryFull = {
   journalDate: string | null;
   tags: string;
   pinned: boolean;
+  // Private note. Its content/tags are blank until it has been unlocked.
+  locked: boolean;
   createdAt: string;
   updatedAt: string;
   neighbors?: { prevId: string | null; nextId: string | null };

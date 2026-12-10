@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { todayStr } from "@/lib/dates";
 import { getCurrentUserId } from "@/lib/auth";
+import { toClientEntry } from "@/lib/noteLock";
 import { isValidDateStr, validateNotebookTitle } from "@/lib/validation";
 import { getOrCreateJournalEntry } from "@/lib/notebook";
 
@@ -17,7 +18,7 @@ export async function GET(req: NextRequest) {
   }
 
   const entry = await prisma.notebookEntry.findFirst({ where: { userId, journalDate: date } });
-  return NextResponse.json(entry);
+  return NextResponse.json(entry && toClientEntry(entry));
 }
 
 export async function POST(req: NextRequest) {
@@ -37,5 +38,5 @@ export async function POST(req: NextRequest) {
   }
 
   const { entry, created } = await getOrCreateJournalEntry(userId, date, rawTitle || undefined);
-  return NextResponse.json(entry, { status: created ? 201 : 200 });
+  return NextResponse.json(toClientEntry(entry), { status: created ? 201 : 200 });
 }

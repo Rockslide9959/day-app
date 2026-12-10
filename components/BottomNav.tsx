@@ -36,7 +36,7 @@ export default function BottomNav() {
   if (pathname === "/login" || pathname === "/signup") return null;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-200 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)] dark:border-zinc-800 dark:bg-black/95 crimson:border-crimson-border crimson:bg-crimson-obsidian/95">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-200 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)] dark:border-zinc-800 dark:bg-black/95 themed:border-theme-border themed:bg-theme-page/95">
       <ul
         ref={listRef}
         className="mx-auto flex max-w-2xl overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -51,8 +51,8 @@ export default function BottomNav() {
                 aria-current={active ? "page" : undefined}
                 className={`flex flex-col items-center gap-0.5 py-2 text-xs transition-colors ${
                   active
-                    ? "font-semibold text-zinc-900 dark:text-zinc-50 crimson:text-crimson-accent"
-                    : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 crimson:text-crimson-text-muted crimson:hover:text-crimson-text-secondary"
+                    ? "font-semibold text-zinc-900 dark:text-zinc-50 themed:text-theme-highlight"
+                    : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 themed:text-theme-text-muted themed:hover:text-theme-text-secondary"
                 }`}
               >
                 {/* The pill behind the icon grows in and the icon bounces when
@@ -60,7 +60,7 @@ export default function BottomNav() {
                 <span className="relative flex h-7 w-12 items-center justify-center">
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-0 rounded-full bg-zinc-900/[0.07] transition-[opacity,scale] duration-300 dark:bg-white/10 crimson:bg-crimson-accent/15 ${
+                    className={`absolute inset-0 rounded-full bg-zinc-900/[0.07] transition-[opacity,scale] duration-300 dark:bg-white/10 themed:bg-theme-accent/15 ${
                       active ? "scale-100 opacity-100" : "scale-50 opacity-0"
                     }`}
                   />

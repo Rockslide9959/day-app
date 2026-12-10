@@ -81,13 +81,13 @@ export default function HabitForm({
   }
 
   const inputClass =
-    "w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 crimson:border-crimson-border crimson:bg-crimson-obsidian crimson:focus:border-crimson-accent";
-  const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500 crimson:text-crimson-text-secondary";
+    "w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 themed:border-theme-border themed:bg-theme-page themed:focus:border-theme-accent";
+  const labelClass = "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500 themed:text-theme-text-secondary";
   const chip = (active: boolean) =>
     `rounded-full px-3 py-1.5 text-xs font-medium transition ${
       active
-        ? "bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900 crimson:bg-crimson-accent crimson:text-crimson-text"
-        : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 crimson:bg-crimson-raised crimson:text-crimson-text-secondary"
+        ? "bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900 themed:bg-theme-accent themed:text-theme-on-accent"
+        : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 themed:bg-theme-raised themed:text-theme-text-secondary"
     }`;
 
   return (
@@ -95,13 +95,13 @@ export default function HabitForm({
       <form
         onSubmit={save}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-2xl sm:rounded-3xl dark:bg-zinc-900 crimson:bg-crimson-surface"
+        className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-2xl sm:rounded-3xl dark:bg-zinc-900 themed:bg-theme-surface"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">
+          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50 themed:text-theme-text">
             {habit ? "Edit habit" : "New habit"}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-zinc-400 hover:text-zinc-600 crimson:text-crimson-text-muted">
+          <button type="button" onClick={onClose} aria-label="Close" className="text-zinc-400 hover:text-zinc-600 themed:text-theme-text-muted">
             ✕
           </button>
         </div>
@@ -121,11 +121,11 @@ export default function HabitForm({
             onTap={() => setPreviewCount((c) => (c >= effectiveTarget ? 0 : c + 1))}
           />
           <div className="min-w-0">
-            <p className="truncate font-semibold text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">{name.trim() || "Your new habit"}</p>
-            <p className="text-xs text-zinc-500 crimson:text-crimson-text-secondary">
+            <p className="truncate font-semibold text-zinc-900 dark:text-zinc-50 themed:text-theme-text">{name.trim() || "Your new habit"}</p>
+            <p className="text-xs text-zinc-500 themed:text-theme-text-secondary">
               {counter ? `${target}${unit.trim() ? ` ${unit.trim()}` : "×"} a day` : "Check off once a day"} · {scheduleLabel(days.join(","))}
             </p>
-            <p className="mt-1 text-[11px] text-zinc-400 crimson:text-crimson-text-muted">Tap the ring to try it</p>
+            <p className="mt-1 text-[11px] text-zinc-400 themed:text-theme-text-muted">Tap the ring to try it</p>
           </div>
         </div>
 
@@ -148,7 +148,7 @@ export default function HabitForm({
               type="button"
               onClick={() => setEmoji(e)}
               className={`flex aspect-square items-center justify-center rounded-xl text-xl transition ${
-                emoji === e ? "scale-105 bg-zinc-100 ring-2 dark:bg-zinc-800 crimson:bg-crimson-raised" : "hover:bg-zinc-100 dark:hover:bg-zinc-800 crimson:hover:bg-crimson-raised"
+                emoji === e ? "scale-105 bg-zinc-100 ring-2 dark:bg-zinc-800 themed:bg-theme-raised" : "hover:bg-zinc-100 dark:hover:bg-zinc-800 themed:hover:bg-theme-raised"
               }`}
               style={emoji === e ? ({ "--tw-ring-color": HABIT_COLORS[color] } as React.CSSProperties) : undefined}
             >
@@ -165,7 +165,7 @@ export default function HabitForm({
               type="button"
               aria-label={key}
               onClick={() => setColor(key)}
-              className={`h-8 w-8 rounded-full transition ${color === key ? "scale-110 ring-2 ring-offset-2 ring-zinc-900 dark:ring-zinc-100 dark:ring-offset-zinc-900 crimson:ring-crimson-text crimson:ring-offset-crimson-surface" : "hover:scale-105"}`}
+              className={`h-8 w-8 rounded-full transition ${color === key ? "scale-110 ring-2 ring-offset-2 ring-zinc-900 dark:ring-zinc-100 dark:ring-offset-zinc-900 themed:ring-theme-text themed:ring-offset-theme-surface" : "hover:scale-105"}`}
               style={{ background: hex }}
             />
           ))}
@@ -184,7 +184,7 @@ export default function HabitForm({
         </div>
         {counter && (
           <div className="mb-4 flex items-center gap-2">
-            <div className="flex items-center rounded-xl border border-zinc-200 dark:border-zinc-700 crimson:border-crimson-border">
+            <div className="flex items-center rounded-xl border border-zinc-200 dark:border-zinc-700 themed:border-theme-border">
               <button type="button" onClick={() => setTarget((t) => Math.max(2, t - 1))} className="px-3 py-2 text-lg text-zinc-500" aria-label="Decrease goal">−</button>
               <input
                 type="number"
@@ -237,9 +237,9 @@ export default function HabitForm({
             );
           })}
         </div>
-        <p className="mb-5 text-[11px] text-zinc-400 crimson:text-crimson-text-muted">Days off never break your streak.</p>
+        <p className="mb-5 text-[11px] text-zinc-400 themed:text-theme-text-muted">Days off never break your streak.</p>
 
-        {error && <p className="mb-3 text-sm text-red-600 crimson:text-crimson-highlight">{error}</p>}
+        {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
 
         <button
           type="submit"
@@ -253,7 +253,7 @@ export default function HabitForm({
           <button
             type="button"
             onClick={onDelete}
-            className="mt-2 w-full rounded-2xl py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30 crimson:text-crimson-highlight crimson:hover:bg-crimson-accent/10"
+            className="mt-2 w-full rounded-2xl py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
           >
             Delete habit
           </button>

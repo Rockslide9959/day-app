@@ -27,7 +27,7 @@ export default function DateStepper({
   }
   const step = (days: number) => onChange(addDaysToDateStr(date, days));
   const arrow =
-    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 crimson:text-crimson-text-muted crimson:hover:bg-crimson-raised crimson:hover:text-crimson-text";
+    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 themed:text-theme-text-muted themed:hover:bg-theme-raised themed:hover:text-theme-text";
 
   return (
     <div className={`${CARD} flex items-center justify-between gap-2 px-2 py-2 ${className}`}>
@@ -37,7 +37,7 @@ export default function DateStepper({
       <div className="flex min-w-0 flex-1 items-center justify-center gap-2 overflow-hidden">
         <span
           key={date}
-          className={`truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text ${
+          className={`truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50 themed:text-theme-text ${
             direction === "next" ? "swap-in-next" : "swap-in-prev"
           }`}
         >
@@ -51,7 +51,7 @@ export default function DateStepper({
             }}
             title="Jump back to today"
             aria-label="Jump back to today"
-            className="check-pop shrink-0 rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-semibold text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 crimson:bg-crimson-raised crimson:text-crimson-highlight"
+            className="check-pop shrink-0 rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-semibold text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 themed:bg-theme-raised themed:text-theme-highlight"
           >
             {/* Arrow points the way back so it reads as an action, not a second label. */}
             {date > today ? "← Today" : "Today →"}

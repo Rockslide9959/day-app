@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
+import { toClientEntry } from "@/lib/noteLock";
 import { validateEntryType, validateJournalDate, validateNotebookTags, validateNotebookTitle } from "@/lib/validation";
 import { getOrCreateJournalEntry, NOTEBOOK_LIST_DEFAULT_LIMIT, NOTEBOOK_LIST_MAX_LIMIT } from "@/lib/notebook";
 import { toNotebookEntryPreview } from "@/lib/notebookFormat";
@@ -30,8 +31,10 @@ export async function GET(req: NextRequest) {
   if (q) {
     where.OR = [
       { title: { contains: q, mode: "insensitive" } },
-      { content: { contains: q, mode: "insensitive" } },
-      { tags: { contains: q, mode: "insensitive" } },
+      // Private notes match on title only — a search hit must not reveal
+      // what's written inside one.
+      { lockHash: null, content: { contains: q, mode: "insensitive" } },
+      { lockHash: null, tags: { contains: q, mode: "insensitive" } },
     ];
   }
 
@@ -88,7 +91,7 @@ export async function POST(req: NextRequest) {
   // "start writing, autosave fills in the rest" flow.
   if (entryType === "journal") {
     const { entry, created } = await getOrCreateJournalEntry(userId, journalDate!, rawTitle || undefined);
-    return NextResponse.json(entry, { status: created ? 201 : 200 });
+    return NextResponse.json(toClientEntry(entry), { status: created ? 201 : 200 });
   }
 
   const titleError = validateNotebookTitle(rawTitle);
@@ -120,5 +123,5 @@ export async function POST(req: NextRequest) {
       pinned: Boolean(body.pinned),
     },
   });
-  return NextResponse.json(entry, { status: 201 });
+  return NextResponse.json(toClientEntry(entry), { status: 201 });
 }

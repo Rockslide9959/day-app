@@ -29,7 +29,7 @@ export default function Heatmap({
   return (
     <div ref={scrollRef} className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div className="inline-flex gap-[3px]">
-        <div className="mr-1 flex flex-col gap-[3px] pt-4 text-[9px] leading-[14px] text-zinc-400 crimson:text-crimson-text-muted">
+        <div className="mr-1 flex flex-col gap-[3px] pt-4 text-[9px] leading-[14px] text-zinc-400 themed:text-theme-text-muted">
           {["M", "", "W", "", "F", "", ""].map((l, i) => (
             <span key={i} className="h-[14px]">
               {l}
@@ -41,7 +41,7 @@ export default function Heatmap({
           const showMonth = w === 0 || Number(columns[w - 1][0].date.slice(5, 7)) - 1 !== month;
           return (
             <div key={week[0].date} className="flex flex-col gap-[3px]">
-              <span className="h-[13px] whitespace-nowrap text-[9px] leading-[13px] text-zinc-400 crimson:text-crimson-text-muted">
+              <span className="h-[13px] whitespace-nowrap text-[9px] leading-[13px] text-zinc-400 themed:text-theme-text-muted">
                 {showMonth ? MONTHS[month] : ""}
               </span>
               {week.map((d) => {
@@ -62,8 +62,8 @@ export default function Heatmap({
                         : d.state === "future"
                           ? "bg-transparent"
                           : d.state === "rest" || d.state === "before"
-                            ? "bg-zinc-100/60 dark:bg-zinc-800/40 crimson:bg-crimson-raised/50"
-                            : "bg-zinc-100 dark:bg-zinc-800 crimson:bg-crimson-raised"
+                            ? "bg-zinc-100/60 dark:bg-zinc-800/40 themed:bg-theme-raised/50"
+                            : "bg-zinc-100 dark:bg-zinc-800 themed:bg-theme-raised"
                     } ${d.state === "pending" ? "ring-1 ring-inset" : ""}`}
                     style={d.state === "pending" ? { ...style, ["--tw-ring-color" as string]: hex } : style}
                   />

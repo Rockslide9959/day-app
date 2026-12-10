@@ -25,9 +25,9 @@ export default function RestoreStreak({
 
   return (
     <div
-      className={`flex items-center gap-3 rounded-2xl bg-amber-50 px-3 py-2 ring-1 ring-amber-500/20 dark:bg-amber-500/10 crimson:bg-crimson-raised crimson:ring-crimson-border ${className}`}
+      className={`flex items-center gap-3 rounded-2xl bg-amber-50 px-3 py-2 ring-1 ring-amber-500/20 dark:bg-amber-500/10 themed:bg-theme-raised themed:ring-theme-border ${className}`}
     >
-      <p className="min-w-0 flex-1 text-xs text-amber-900 dark:text-amber-200 crimson:text-crimson-text-secondary">
+      <p className="min-w-0 flex-1 text-xs text-amber-900 dark:text-amber-200 themed:text-theme-text-secondary">
         <span className="block font-semibold">Forgot to check in?</span>
         <span className="block">Marks {days} as done</span>
       </p>

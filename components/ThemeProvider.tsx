@@ -2,17 +2,19 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import {
-  ThemePreference,
-  ResolvedTheme,
-  THEME_STORAGE_KEY,
-  applyResolvedTheme,
-  readStoredThemePreference,
-  resolveTheme,
+  APPEARANCE_STORAGE_KEY,
+  DEFAULT_APPEARANCE,
+  applyAppearance,
+  parseAppearance,
+  readStoredAppearance,
+  resolveMode,
   systemPrefersDark,
-  writeStoredThemePreference,
+  writeStoredAppearance,
+  type Appearance,
+  type ResolvedMode,
 } from "@/lib/theme";
 
-// Two tiny external stores (localStorage's day:theme, and the OS's
+// Two tiny external stores (localStorage's day:appearance, and the OS's
 // prefers-color-scheme) read via useSyncExternalStore rather than a manual
 // useEffect+setState. That's not just style — a manual effect can't safely
 // read localStorage/matchMedia during its first pass without either causing
@@ -30,11 +32,11 @@ function notifyPreferenceListeners() {
 
 // storage events only fire in *other* tabs than the one that wrote the
 // value — this tab's own writes go through notifyPreferenceListeners()
-// directly (see setPreference below), so together these cover both cases.
+// directly (see setAppearance below), so together these cover both cases.
 function subscribePreference(onStoreChange: () => void) {
   preferenceListeners.add(onStoreChange);
   function onStorage(e: StorageEvent) {
-    if (e.key === THEME_STORAGE_KEY) onStoreChange();
+    if (e.key === APPEARANCE_STORAGE_KEY) onStoreChange();
   }
   window.addEventListener("storage", onStorage);
   return () => {
@@ -43,12 +45,14 @@ function subscribePreference(onStoreChange: () => void) {
   };
 }
 
-function getPreferenceSnapshot(): ThemePreference {
-  return readStoredThemePreference();
+// Snapshots are compared by identity, so hand back a string, not a fresh
+// object each time.
+function getPreferenceSnapshot(): string {
+  return JSON.stringify(readStoredAppearance());
 }
 
-function getPreferenceServerSnapshot(): ThemePreference {
-  return "system";
+function getPreferenceServerSnapshot(): string {
+  return JSON.stringify(DEFAULT_APPEARANCE);
 }
 
 function subscribeSystemDark(onStoreChange: () => void) {
@@ -65,43 +69,32 @@ function getSystemDarkServerSnapshot(): boolean {
 }
 
 type ThemeContextValue = {
-  preference: ThemePreference;
-  resolvedTheme: ResolvedTheme;
-  setPreference: (preference: ThemePreference) => void;
+  appearance: Appearance;
+  resolvedMode: ResolvedMode;
+  setAppearance: (appearance: Appearance) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const preference = useSyncExternalStore(
-    subscribePreference,
-    getPreferenceSnapshot,
-    getPreferenceServerSnapshot
-  );
-  // systemPrefersDark() only actually affects resolveTheme's output when
-  // preference === "system" — so subscribing unconditionally here (rather
-  // than tearing the listener down for an explicit Light/Dark choice) is
-  // still correct: a later OS change simply has nothing to influence.
+  const stored = useSyncExternalStore(subscribePreference, getPreferenceSnapshot, getPreferenceServerSnapshot);
+  const appearance = useMemo(() => parseAppearance(stored, null), [stored]);
+  // Only affects the result while mode is "system", so subscribing
+  // unconditionally is still correct for an explicit Light/Dark choice.
   const systemDark = useSyncExternalStore(subscribeSystemDark, systemPrefersDark, getSystemDarkServerSnapshot);
+  const resolvedMode = resolveMode(appearance.mode, systemDark);
 
-  const resolvedTheme = useMemo(() => resolveTheme(preference, systemDark), [preference, systemDark]);
-
-  // A plain DOM side effect, not a React state update — applyResolvedTheme
-  // only mutates the live document (class/color-scheme/meta tag) to match
-  // what's already been resolved above.
+  // A plain DOM side effect, not a React state update.
   useEffect(() => {
-    applyResolvedTheme(resolvedTheme);
-  }, [resolvedTheme]);
+    applyAppearance(appearance, resolvedMode);
+  }, [appearance, resolvedMode]);
 
-  const setPreference = useCallback((next: ThemePreference) => {
-    writeStoredThemePreference(next);
+  const setAppearance = useCallback((next: Appearance) => {
+    writeStoredAppearance(next);
     notifyPreferenceListeners();
   }, []);
 
-  const value = useMemo(
-    () => ({ preference, resolvedTheme, setPreference }),
-    [preference, resolvedTheme, setPreference]
-  );
+  const value = useMemo(() => ({ appearance, resolvedMode, setAppearance }), [appearance, resolvedMode, setAppearance]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

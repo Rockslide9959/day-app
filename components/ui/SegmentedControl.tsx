@@ -19,12 +19,12 @@ export default function SegmentedControl<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className={`relative grid rounded-2xl bg-zinc-100 p-1 text-xs dark:bg-zinc-800/80 crimson:bg-crimson-raised ${className}`}
+      className={`relative grid rounded-2xl bg-zinc-100 p-1 text-xs dark:bg-zinc-800/80 themed:bg-theme-raised ${className}`}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       <span
         aria-hidden="true"
-        className="absolute inset-y-1 left-1 rounded-xl bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.21,0.9,0.32,1)] dark:bg-zinc-700 crimson:bg-crimson-surface crimson:ring-1 crimson:ring-crimson-border"
+        className="absolute inset-y-1 left-1 rounded-xl bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.21,0.9,0.32,1)] dark:bg-zinc-700 themed:bg-theme-surface themed:ring-1 themed:ring-theme-border"
         style={{
           width: `calc((100% - 0.5rem) / ${options.length})`,
           transform: `translateX(${index * 100}%)`,
@@ -40,8 +40,8 @@ export default function SegmentedControl<T extends string>({
             onClick={() => onChange(opt.value)}
             className={`relative z-10 rounded-xl px-2.5 py-2 font-semibold capitalize ${
               active
-                ? "text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text"
-                : "text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 crimson:text-crimson-text-secondary crimson:hover:text-crimson-text"
+                ? "text-zinc-900 dark:text-zinc-50 themed:text-theme-text"
+                : "text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 themed:text-theme-text-secondary themed:hover:text-theme-text"
             }`}
           >
             {opt.label}

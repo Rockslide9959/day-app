@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth";
+import { noteAccess, unlockTokenFrom } from "@/lib/noteLock";
 import { MAX_ATTACHMENT_BYTES, isAttachmentLinkedType, userOwnsLinkedItem } from "@/lib/attachments";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,10 @@ export async function GET(req: NextRequest) {
   const linkedId = req.nextUrl.searchParams.get("linkedId");
   if (!isAttachmentLinkedType(linkedType) || !linkedId) {
     return NextResponse.json({ error: "linkedType must be 'todo', 'schedule' or 'notebook', and linkedId is required" }, { status: 400 });
+  }
+
+  if (linkedType === "notebook" && (await noteAccess(userId, linkedId, unlockTokenFrom(req))) === "locked") {
+    return NextResponse.json({ error: "This note is private. Unlock it first." }, { status: 423 });
   }
 
   const attachments = await prisma.attachment.findMany({
@@ -58,6 +63,10 @@ export async function POST(req: NextRequest) {
   }
   if (!(await userOwnsLinkedItem(userId, linkedType, linkedId))) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  if (linkedType === "notebook" && (await noteAccess(userId, linkedId, unlockTokenFrom(req))) === "locked") {
+    return NextResponse.json({ error: "This note is private. Unlock it first." }, { status: 423 });
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());

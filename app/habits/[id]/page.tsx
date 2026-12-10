@@ -105,8 +105,8 @@ export default function HabitDetailPage() {
               onLongPress={() => setCount(habit, today, Math.max(0, s.todayCount - 1))}
             />
           </div>
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">{habit.name}</h1>
-          <p className="mt-0.5 text-sm text-zinc-500 crimson:text-crimson-text-secondary">
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50 themed:text-theme-text">{habit.name}</h1>
+          <p className="mt-0.5 text-sm text-zinc-500 themed:text-theme-text-secondary">
             {counter ? `${habit.target}${habit.unit ? ` ${habit.unit}` : "×"} a day · ` : ""}
             {scheduleLabel(habit.days)}
             {habit.archived && " · Archived"}
@@ -116,12 +116,12 @@ export default function HabitDetailPage() {
               <button
                 onClick={() => setCount(habit, today, Math.max(0, s.todayCount - 1))}
                 disabled={s.todayCount === 0}
-                className="h-10 w-10 rounded-full bg-white/70 text-xl font-bold text-zinc-600 shadow-sm transition active:scale-90 disabled:opacity-30 dark:bg-zinc-900/70 dark:text-zinc-300 crimson:bg-crimson-surface crimson:text-crimson-text-secondary"
+                className="h-10 w-10 rounded-full bg-white/70 text-xl font-bold text-zinc-600 shadow-sm transition active:scale-90 disabled:opacity-30 dark:bg-zinc-900/70 dark:text-zinc-300 themed:bg-theme-surface themed:text-theme-text-secondary"
                 aria-label="Remove one"
               >
                 −
               </button>
-              <span className="min-w-20 text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">
+              <span className="min-w-20 text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50 themed:text-theme-text">
                 {s.todayCount}
                 <span className="text-base font-medium text-zinc-400"> / {habit.target}</span>
               </span>
@@ -150,14 +150,14 @@ export default function HabitDetailPage() {
         {next && (
           <section className={`${CARD} mb-5 p-4`}>
             <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="font-medium text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">
+              <span className="font-medium text-zinc-900 dark:text-zinc-50 themed:text-theme-text">
                 Next: {next.icon} {next.label}
               </span>
-              <span className="text-xs text-zinc-500 crimson:text-crimson-text-secondary">
+              <span className="text-xs text-zinc-500 themed:text-theme-text-secondary">
                 {s.currentStreak} / {next.days} days
               </span>
             </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800 crimson:bg-crimson-raised">
+            <div className="h-2.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800 themed:bg-theme-raised">
               <div
                 className="h-full rounded-full transition-all duration-700"
                 style={{ width: `${Math.max(3, (s.currentStreak / next.days) * 100)}%`, background: `linear-gradient(90deg, ${hex}, #facc15)` }}
@@ -168,8 +168,8 @@ export default function HabitDetailPage() {
 
         <section className={`${CARD} mb-5 p-4`}>
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">History</h2>
-            <span className="text-[11px] text-zinc-400 crimson:text-crimson-text-muted">Tap a day to fill or clear it</span>
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 themed:text-theme-text">History</h2>
+            <span className="text-[11px] text-zinc-400 themed:text-theme-text-muted">Tap a day to fill or clear it</span>
           </div>
           <Heatmap
             columns={heatmapColumns(habit, today, 20)}
@@ -183,7 +183,7 @@ export default function HabitDetailPage() {
         </section>
 
         <section className={`${CARD} mb-5 p-4`}>
-          <h2 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">Trophies</h2>
+          <h2 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-50 themed:text-theme-text">Trophies</h2>
           <div className="grid grid-cols-4 gap-3 sm:grid-cols-7">
             {MILESTONES.map((m) => {
               const earned = s.bestStreak >= m.days;
@@ -191,16 +191,16 @@ export default function HabitDetailPage() {
                 <div key={m.days} className="flex flex-col items-center text-center" title={`${m.days}-day streak`}>
                   <span
                     className={`mb-1 flex h-12 w-12 items-center justify-center rounded-2xl text-2xl transition ${
-                      earned ? "shadow-md" : "bg-zinc-100 grayscale opacity-40 dark:bg-zinc-800 crimson:bg-crimson-raised"
+                      earned ? "shadow-md" : "bg-zinc-100 grayscale opacity-40 dark:bg-zinc-800 themed:bg-theme-raised"
                     }`}
                     style={earned ? { background: `linear-gradient(135deg, color-mix(in srgb, ${hex} 30%, transparent), color-mix(in srgb, #facc15 30%, transparent))` } : undefined}
                   >
                     {m.icon}
                   </span>
-                  <span className={`text-[10px] font-medium leading-tight ${earned ? "text-zinc-700 dark:text-zinc-200 crimson:text-crimson-text" : "text-zinc-400 crimson:text-crimson-text-muted"}`}>
+                  <span className={`text-[10px] font-medium leading-tight ${earned ? "text-zinc-700 dark:text-zinc-200 themed:text-theme-text" : "text-zinc-400 themed:text-theme-text-muted"}`}>
                     {m.label}
                   </span>
-                  <span className="text-[9px] text-zinc-400 crimson:text-crimson-text-muted">{m.days}d</span>
+                  <span className="text-[9px] text-zinc-400 themed:text-theme-text-muted">{m.days}d</span>
                 </div>
               );
             })}
@@ -208,12 +208,12 @@ export default function HabitDetailPage() {
         </section>
 
         <div className="mb-10 grid grid-cols-2 gap-2">
-          <button onClick={() => setEditing(true)} className={`${CARD} py-3 text-sm font-medium text-zinc-700 dark:text-zinc-200 crimson:text-crimson-text`}>
+          <button onClick={() => setEditing(true)} className={`${CARD} py-3 text-sm font-medium text-zinc-700 dark:text-zinc-200 themed:text-theme-text`}>
             ✏️ Edit
           </button>
           <button
             onClick={() => patch({ archived: !habit.archived })}
-            className={`${CARD} py-3 text-sm font-medium text-zinc-700 dark:text-zinc-200 crimson:text-crimson-text`}
+            className={`${CARD} py-3 text-sm font-medium text-zinc-700 dark:text-zinc-200 themed:text-theme-text`}
           >
             {habit.archived ? "↩︎ Restore" : "📦 Archive"}
           </button>
@@ -237,13 +237,13 @@ export default function HabitDetailPage() {
 }
 
 const CARD =
-  "rounded-3xl bg-white shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10 crimson:bg-crimson-surface crimson:ring-crimson-border";
+  "rounded-3xl bg-white shadow-sm ring-1 ring-zinc-900/5 dark:bg-zinc-900 dark:ring-white/10 themed:bg-theme-surface themed:ring-theme-border";
 
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className={`${CARD} px-4 py-3`}>
-      <div className="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50 crimson:text-crimson-text">{value}</div>
-      <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-400 crimson:text-crimson-text-muted">{label}</div>
+      <div className="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-50 themed:text-theme-text">{value}</div>
+      <div className="text-[11px] font-medium uppercase tracking-wide text-zinc-400 themed:text-theme-text-muted">{label}</div>
     </div>
   );
 }
